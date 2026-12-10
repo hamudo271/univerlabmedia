@@ -35,7 +35,7 @@ export const Accented = ({ text = '', accent, onDark = false }) => {
  * Sub-page header: white page, outlined pill label, large left-aligned title.
  * A faint blue/violet wash at the top keeps it from reading as an empty band.
  */
-export const PageHero = ({ eyebrow, title, accent, subhead }) => (
+export const PageHero = ({ eyebrow, title, accent, subhead, aside }) => (
   <section className="relative overflow-hidden bg-bg-primary pb-[clamp(48px,6vw,88px)] pt-[calc(76px+clamp(56px,8vw,112px))]">
     <div
       aria-hidden
@@ -45,25 +45,36 @@ export const PageHero = ({ eyebrow, title, accent, subhead }) => (
           'radial-gradient(46% 62% at 10% 0%, rgba(37,99,235,0.10), transparent 70%), radial-gradient(38% 52% at 94% 6%, rgba(110,77,246,0.08), transparent 72%)',
       }}
     />
-    <div className="wrap relative">
-      {eyebrow && (
-        <motion.span initial="hidden" animate="visible" variants={fadeInUp} className="eyebrow mb-7">
-          {eyebrow}
-        </motion.span>
-      )}
-      <motion.h1
-        initial="hidden" animate="visible" variants={fadeInUp}
-        className="h-display max-w-4xl whitespace-pre-line text-text-primary"
-      >
-        <Accented text={title} accent={accent} />
-      </motion.h1>
-      {subhead && (
-        <motion.p
-          initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.12 }}
-          className="lead mt-6 max-w-2xl whitespace-pre-line text-text-secondary"
+    <div className={`wrap relative ${aside ? 'grid items-center gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16' : ''}`}>
+      <div>
+        {eyebrow && (
+          <motion.span initial="hidden" animate="visible" variants={fadeInUp} className="eyebrow mb-7">
+            {eyebrow}
+          </motion.span>
+        )}
+        <motion.h1
+          initial="hidden" animate="visible" variants={fadeInUp}
+          className="h-display max-w-4xl whitespace-pre-line text-text-primary"
         >
-          {subhead}
-        </motion.p>
+          <Accented text={title} accent={accent} />
+        </motion.h1>
+        {subhead && (
+          <motion.p
+            initial="hidden" animate="visible" variants={fadeInUp} transition={{ delay: 0.12 }}
+            className="lead mt-6 max-w-2xl whitespace-pre-line text-text-secondary"
+          >
+            {subhead}
+          </motion.p>
+        )}
+      </div>
+      {aside && (
+        <motion.div
+          initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: EASE, delay: 0.1 }}
+          className="relative"
+        >
+          {aside}
+        </motion.div>
       )}
     </div>
   </section>
