@@ -104,7 +104,10 @@ const ServiceDetail = () => {
   const rest = m ? m[2] : data.introText;
 
   return (
-    <div className="bg-bg-primary">
+    // key: the route param changes without unmounting this page. Without a
+    // remount, plan cards that exist only on the new service (e.g. 3 → 6
+    // plans) mount under an already-revealed grid and stay at opacity 0.
+    <div key={data.id} className="bg-bg-primary">
       <SEO title={data.title} description={data.desc} path={`/service/${id}`} image={data.heroImage} />
 
       {/* Hero — copy on the left, the service drawn as a product scene on the right */}
