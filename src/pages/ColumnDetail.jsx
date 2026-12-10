@@ -111,26 +111,26 @@ const ColumnDetail = () => {
         <script type="application/ld+json">{JSON.stringify(articleLd)}</script>
       </Helmet>
 
-      <article className="mx-auto max-w-3xl px-6 pb-16 pt-32 md:pt-40">
+      <article className="mx-auto max-w-[calc(760px+48px)] px-6 pb-[clamp(48px,6vw,80px)] pt-[calc(76px+clamp(40px,6vw,80px))] max-md:px-5">
         <motion.div variants={fadeInUp} initial="hidden" animate="visible">
           <Link
             to="/column"
-            className="mb-8 inline-flex items-center gap-1.5 text-sm font-semibold text-text-secondary transition-colors hover:text-accent-primary"
+            className="-ml-2 mb-8 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2 text-[14px] font-semibold text-text-muted transition-colors hover:bg-bg-soft hover:text-text-primary"
           >
             <ArrowLeft size={16} /> 칼럼 목록
           </Link>
 
-          <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-text-secondary">
+          <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-text-muted">
             {post.category && (
-              <span className="bg-brand-gradient rounded-full px-3 py-1 text-xs font-bold text-white">
+              <span className="eyebrow min-h-[28px] px-3 py-1 text-[12px] normal-case tracking-normal">
                 {post.category}
               </span>
             )}
-            {post.publishedAt && <span>{fmtDate(post.publishedAt)}</span>}
-            <span>· 조회 {post.viewCount}</span>
+            {post.publishedAt && <time dateTime={post.publishedAt} className="tabular-nums">{fmtDate(post.publishedAt)}</time>}
+            <span className="tabular-nums">· 조회 {post.viewCount}</span>
           </div>
 
-          <h1 className="mb-8 text-3xl font-black leading-tight text-text-primary md:text-4xl">
+          <h1 className="mb-10 border-b border-text-primary pb-8 text-[clamp(28px,3.4vw,42px)] font-extrabold leading-[1.25] tracking-[-0.04em] text-text-primary">
             {post.title}
           </h1>
 
@@ -138,7 +138,7 @@ const ColumnDetail = () => {
             <img
               src={post.thumbnailUrl}
               alt={post.title}
-              className="mb-10 w-full rounded-2xl border border-border-primary object-cover"
+              className="mb-12 w-full rounded-[20px] object-cover"
             />
           )}
 

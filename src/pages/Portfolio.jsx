@@ -21,51 +21,54 @@ const Portfolio = () => {
 
       <PageHero eyebrow={hero.eyebrow} title={hero.headline} accent="불여일견" subhead={hero.subhead} />
 
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="bg-bg-primary pb-[clamp(80px,10vw,140px)]">
+        <div className="wrap">
           {/* Filters */}
-          <div className="mb-12 flex flex-wrap gap-3">
-            {filters.items.map((item) => (
-              <button
-                key={item.name}
-                onClick={() => setFilter(item.name)}
-                className={`rounded-full px-6 py-2.5 text-sm font-bold transition-all ${
-                  filter === item.name
-                    ? 'bg-brand-gradient text-white shadow-lg shadow-accent-primary/30'
-                    : 'border border-border-primary bg-bg-secondary text-text-secondary hover:border-accent-primary hover:text-text-primary'
-                }`}
-              >
-                {item.name}
-              </button>
-            ))}
+          <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="분야별 보기">
+            {filters.items.map((item) => {
+              const on = filter === item.name;
+              return (
+                <button
+                  key={item.name}
+                  onClick={() => setFilter(item.name)}
+                  aria-pressed={on}
+                  className={`h-10 rounded-[12px] px-4 text-[14.5px] font-semibold tracking-[-0.02em] transition-colors duration-200 ${
+                    on ? 'bg-text-primary text-white' : 'bg-bg-soft text-text-secondary hover:bg-[#e5e8eb] hover:text-text-primary'
+                  }`}
+                >
+                  {item.name}
+                </button>
+              );
+            })}
           </div>
 
           {/* Grid */}
-          <motion.div layout className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             <AnimatePresence mode="popLayout">
               {filtered.map((project) => (
                 <motion.button
                   layout
                   key={project.videoId}
-                  initial={{ opacity: 0, scale: 0.92 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.92 }}
-                  transition={{ duration: 0.3 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                   onClick={() => setVideo(project.videoId)}
-                  className="group relative aspect-video overflow-hidden rounded-2xl border border-border-primary bg-black text-left"
+                  aria-label={`${project.category} 제작 사례 영상 보기`}
+                  className="group relative aspect-video overflow-hidden rounded-[20px] bg-navy text-left shadow-[var(--shadow-card)] transition-shadow duration-500 hover:shadow-[var(--shadow-lift)]"
                 >
                   <img
                     src={`https://img.youtube.com/vi/${project.videoId}/hqdefault.jpg`}
                     alt=""
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-[11px] font-bold text-white backdrop-blur">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050b1f]/70 via-transparent to-transparent" />
+                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-bold text-text-primary">
                     {project.category}
                   </span>
-                  <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 backdrop-blur transition-all duration-300 group-hover:scale-110 group-hover:bg-accent-primary">
-                    <Play size={22} className="ml-0.5 fill-white text-white" />
+                  <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/18 backdrop-blur-md transition-colors duration-300 group-hover:bg-accent-primary">
+                    <Play size={17} className="ml-0.5 fill-white text-white" />
                   </span>
                 </motion.button>
               ))}
