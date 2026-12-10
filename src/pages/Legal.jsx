@@ -12,7 +12,8 @@ const LegalDoc = ({ eyebrow, title, path, description, sections }) => (
     <SEO title={title} description={description} path={path} />
     <PageHero eyebrow={eyebrow} title={title} subhead={`시행일자: ${EFFECTIVE_DATE}`} />
 
-    <section className="mx-auto max-w-3xl px-6 py-24">
+    <section className="mx-auto max-w-[calc(760px+48px)] px-6 pb-[clamp(80px,10vw,140px)] max-md:px-5">
+      <div className="border-t border-text-primary" aria-hidden />
       {sections.map((s, i) => (
         <motion.article
           key={i}
@@ -20,15 +21,15 @@ const LegalDoc = ({ eyebrow, title, path, description, sections }) => (
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeInUp}
-          className="mb-12 last:mb-0"
+          className="border-b border-border-primary py-10 last:border-b-0"
         >
-          <h2 className="mb-4 text-xl font-black text-text-primary md:text-2xl">
+          <h2 className="mb-4 text-[19px] font-extrabold tracking-[-0.03em] text-text-primary md:text-[21px]">
             {s.heading}
           </h2>
           {s.body.map((p, j) => (
             <p
               key={j}
-              className="mb-3 whitespace-pre-line text-sm leading-relaxed text-text-secondary last:mb-0"
+              className="mb-3 whitespace-pre-line text-[15px] leading-[1.8] text-text-secondary last:mb-0"
             >
               {p}
             </p>

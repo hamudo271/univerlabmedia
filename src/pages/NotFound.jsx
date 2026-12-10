@@ -3,53 +3,41 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home } from 'lucide-react';
 import SEO from '../components/SEO';
+import { fadeInUp, stagger } from '../components/common/ui.jsx';
 import { useContent } from '../context/ContentContext.jsx';
 
 const NotFound = () => {
   const { seo, main } = useContent('notFound');
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center">
+    <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-bg-primary px-6 pb-16 pt-32 text-center">
       <SEO title={seo.title} path="/404" noIndex />
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <h1 className="text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-600 mb-4">
-          {main.code}
-        </h1>
-      </motion.div>
-
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="text-3xl md:text-4xl font-bold mb-6"
-      >
-        {main.headline}
-      </motion.h2>
-
-      <motion.p
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="text-gray-400 text-lg mb-12 max-w-md whitespace-pre-line"
-      >
-        {main.body}
-      </motion.p>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black font-bold rounded-full hover:bg-gray-200 transition-all transform hover:scale-105"
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(40% 50% at 30% 20%, rgba(37,99,235,0.10), transparent 70%), radial-gradient(36% 46% at 75% 30%, rgba(110,77,246,0.08), transparent 70%)',
+        }}
+      />
+      <motion.div initial="hidden" animate="visible" variants={stagger} className="relative">
+        <motion.h1
+          variants={fadeInUp}
+          className="mb-2 text-[clamp(96px,16vw,168px)] font-extrabold leading-none tracking-[-0.06em] text-accent-primary tabular-nums"
         >
-          <Home size={20} />
-          {main.homeButton}
-        </Link>
+          {main.code}
+        </motion.h1>
+        <motion.h2 variants={fadeInUp} className="h-section mb-5 text-text-primary">
+          {main.headline}
+        </motion.h2>
+        <motion.p variants={fadeInUp} className="lead mx-auto mb-10 max-w-md whitespace-pre-line text-text-secondary">
+          {main.body}
+        </motion.p>
+        <motion.div variants={fadeInUp}>
+          <Link to="/" className="btn btn-primary">
+            <Home size={18} />
+            {main.homeButton}
+          </Link>
+        </motion.div>
       </motion.div>
     </div>
   );

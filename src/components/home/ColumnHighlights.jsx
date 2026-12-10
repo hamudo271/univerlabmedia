@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SectionHeader, fadeInUp, stagger } from '../common/ui.jsx';
 import { postsApi } from '../../lib/api.js';
 
@@ -35,62 +35,55 @@ const ColumnHighlights = () => {
   if (!items || items.length === 0) return null;
 
   return (
-    /* 앞의 ServiceCards 가 bg-secondary 라, 여기까지 회색이면 두 섹션이
-       한 덩어리로 붙는다. 흰색으로 두어 교차 리듬을 유지한다. */
-    <section className="border-t border-border-primary bg-bg-primary py-16 md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionHeader eyebrow="Insights" headline={'최신\n인사이트'} accent="인사이트" center />
-
+    /* 앞의 ServiceCards 가 회색 바닥이라, 여기는 흰색으로 두어 교차 리듬을 유지한다. */
+    <section className="section-y bg-bg-primary">
+      <div className="wrap">
+        <div className="mb-12 flex flex-col items-start justify-between gap-6 md:mb-16 md:flex-row md:items-end">
+          <SectionHeader eyebrow="Insights" headline={'최신\n인사이트'} accent="인사이트" spacing="" />
+          <Link to="/column" className="btn btn-secondary btn-sm hidden md:inline-flex">
+            칼럼 더 보기 <ArrowRight size={16} />
+          </Link>
+        </div>
         <motion.div
           variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
-          className="grid grid-cols-1 gap-8 md:grid-cols-3"
+          className="grid grid-cols-1 gap-5 md:grid-cols-3"
         >
           {items.map((post) => (
-            <motion.article
-              key={post.id} variants={fadeInUp} whileHover={{ y: -8 }}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-border-primary bg-bg-primary transition-colors hover:border-accent-primary"
-            >
-              <Link to={`/column/${encodeURIComponent(post.slug)}`} className="flex flex-1 flex-col">
-                <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden bg-bg-elevated">
+            <motion.article key={post.id} variants={fadeInUp} className="group">
+              <Link to={`/column/${encodeURIComponent(post.slug)}`} className="flex h-full flex-col">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-bg-soft">
                   {post.thumbnailUrl ? (
                     <img
                       src={post.thumbnailUrl} alt={post.title} loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
                     />
                   ) : (
-                    <>
-                      <div
-                        className="absolute inset-0 opacity-60"
-                        style={{ background: 'radial-gradient(420px circle at 30% 20%, rgba(91,140,255,0.25), transparent 60%), radial-gradient(360px circle at 80% 90%, rgba(167,139,250,0.22), transparent 60%)' }}
-                      />
-                    </>
+                    <div
+                      className="absolute inset-0"
+                      style={{ background: 'radial-gradient(70% 80% at 20% 10%, rgba(37,99,235,0.18), transparent 70%), radial-gradient(60% 70% at 90% 100%, rgba(110,77,246,0.14), transparent 70%)' }}
+                    />
                   )}
                   {post.category && (
-                    <span className="bg-brand-gradient absolute left-4 top-4 z-10 rounded-full px-3.5 py-1.5 text-xs font-bold text-white">
+                    <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-bold text-text-primary shadow-[0_2px_8px_rgba(0,27,55,0.10)]">
                       {post.category}
                     </span>
                   )}
-                  <ArrowUpRight className="absolute right-5 top-5 z-10 text-white opacity-0 transition-opacity group-hover:opacity-100" size={22} />
                 </div>
-                <div className="flex flex-1 flex-col p-7">
-                  <h3 className="mb-3 text-lg font-bold leading-snug text-text-primary transition-colors group-hover:text-accent-primary">
+                <div className="flex flex-1 flex-col px-1 pt-5">
+                  <h3 className="h-card text-[19px] text-text-primary transition-colors group-hover:text-accent-primary md:text-[20px]">
                     {post.title}
                   </h3>
-                  <p className="mb-6 line-clamp-2 leading-relaxed text-text-secondary">{post.excerpt}</p>
-                  <div className="mt-auto border-t border-border-primary pt-4 text-sm text-text-secondary/70">
+                  <p className="mt-2.5 line-clamp-2 text-[15px] leading-relaxed text-text-secondary">{post.excerpt}</p>
+                  <time dateTime={post.publishedAt} className="mt-4 text-[13px] font-medium tabular-nums text-text-muted">
                     {fmtDate(post.publishedAt)}
-                  </div>
+                  </time>
                 </div>
               </Link>
             </motion.article>
           ))}
         </motion.div>
-
-        <div className="mt-14 text-center">
-          <Link
-            to="/column"
-            className="inline-flex items-center gap-2 rounded-full border border-border-primary bg-bg-primary px-8 py-4 font-bold text-text-primary transition-colors hover:border-accent-primary hover:text-accent-primary"
-          >
+        <div className="mt-12 text-center md:hidden">
+          <Link to="/column" className="btn btn-secondary">
             칼럼 더 보기 <ArrowRight size={18} />
           </Link>
         </div>

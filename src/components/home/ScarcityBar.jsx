@@ -59,35 +59,34 @@ const ScarcityBar = () => {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-4 left-1/2 z-30 w-[min(92%,860px)] -translate-x-1/2"
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed bottom-4 left-4 right-[84px] z-30 sm:left-1/2 sm:right-auto sm:w-[min(calc(100%-200px),760px)] sm:-translate-x-1/2"
         >
-          <div className="glass flex items-center gap-3 rounded-2xl border border-border-primary px-4 py-3 shadow-2xl shadow-black/30 sm:gap-5 sm:px-6">
+          <div className="flex min-h-[58px] items-center gap-3 rounded-[20px] bg-[rgba(14,20,40,0.78)] px-4 py-2.5 text-white shadow-[0_18px_48px_rgba(0,12,40,0.35),inset_0_0_0_1px_rgba(255,255,255,0.12)] backdrop-blur-[16px] backdrop-saturate-150 sm:gap-5 sm:pl-6 sm:pr-3">
             {/* Live viewers */}
             <div className="hidden items-center gap-2 sm:flex">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#34d399] shadow-[0_0_0_4px_rgba(52,211,153,0.18)]" />
               </span>
-              <p className="text-xs text-text-secondary">
+              <p className="text-[13px] text-white/70">
                 {scarcity.viewingPrefix}{' '}
-                <span className="font-bold text-text-primary tabular-nums">{viewers}</span>
+                <span className="font-bold text-white tabular-nums">{viewers}</span>
                 {scarcity.viewingSuffix}
               </p>
             </div>
 
-            <div className="hidden h-6 w-px bg-border-primary sm:block" />
+            <div className="hidden h-6 w-px bg-white/15 sm:block" />
 
             {/* Remaining slots */}
             <div className="flex items-center gap-2">
-              <p className="text-xs text-text-secondary sm:text-sm">
+              <p className="text-[13px] text-white/75 sm:text-sm">
                 {scarcity.remainingLabel}
               </p>
-              <span className="rounded-lg bg-accent-primary/10 px-2.5 py-1 text-sm font-black text-accent-primary tabular-nums">
+              <span className="rounded-lg bg-white/10 px-2.5 py-1 text-sm font-extrabold text-accent-soft tabular-nums">
                 {scarcity.remainingCount}
                 {scarcity.remainingUnit}
               </span>
-              <span className="hidden text-[11px] text-text-secondary/70 md:inline">
+              <span className="hidden text-[12px] text-white/55 lg:inline">
                 · {scarcity.note}
               </span>
             </div>
@@ -95,7 +94,7 @@ const ScarcityBar = () => {
             {/* CTA */}
             <Link
               to="/contact"
-              className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-text-primary px-4 py-2 text-xs font-bold text-bg-primary transition-transform hover:scale-105 sm:px-5 sm:text-sm"
+              className="btn btn-white ml-auto h-10 rounded-[12px] px-4 text-[14px]"
             >
               {scarcity.button} <ArrowRight size={14} />
             </Link>
@@ -103,7 +102,7 @@ const ScarcityBar = () => {
             <button
               onClick={dismiss}
               aria-label="닫기"
-              className="text-text-secondary/60 transition-colors hover:text-text-primary"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X size={16} />
             </button>

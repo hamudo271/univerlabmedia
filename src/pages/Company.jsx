@@ -22,69 +22,69 @@ const Company = () => {
       <PageHero eyebrow={hero.eyebrow} title={hero.headline} accent="결과" subhead={hero.subhead} />
 
       {/* Why obsessed — core values */}
-      <section className="border-b border-border-primary bg-bg-primary py-28">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="section-y bg-bg-secondary">
+        <div className="wrap">
           <SectionHeader headline={whyObsessed.headline} accent="집착" subhead={whyObsessed.subhead} />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <motion.div
+            variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+          >
             {valueCards.map((c, i) => (
-              <motion.div
-                key={i}
-                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-                whileHover={{ y: -8 }}
-                className="relative overflow-hidden rounded-3xl border border-border-primary bg-bg-secondary p-10"
-              >
-                <div className="bg-brand-gradient mb-7 flex h-12 w-12 items-center justify-center rounded-2xl text-white">
+              <motion.div key={i} variants={fadeInUp} className="card card-hover relative overflow-hidden p-8 md:p-10">
+                <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-tint text-accent-primary">
                   <Sparkles size={22} />
                 </div>
-                <h3 className="mb-4 text-2xl font-black text-text-primary">{c.title}</h3>
-                <p className="text-lg leading-relaxed text-text-secondary">
-                  <strong className="mb-2 block text-text-primary">{c.strong}</strong>
+                <h3 className="h-card mb-4 text-text-primary">{c.title}</h3>
+                <p className="text-[16px] leading-relaxed text-text-secondary md:text-[17px]">
+                  <strong className="mb-2 block font-bold text-text-primary">{c.strong}</strong>
                   {c.body}
                 </p>
               </motion.div>
             ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Teamwork statement — the one dark moment on the page */}
+      <section className="bg-bg-primary pt-[clamp(64px,8vw,120px)]">
+        <div className="wrap">
+          <div className="navy-panel rounded-[var(--radius-panel)] px-7 py-16 sm:px-12 md:px-20 md:py-24">
+            <motion.h2
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="h-section max-w-4xl text-white"
+            >
+              {teamwork.headline}
+            </motion.h2>
+            <motion.p
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="lead mt-6 max-w-3xl whitespace-pre-line text-white/70"
+            >
+              {teamwork.subhead}
+            </motion.p>
           </div>
         </div>
       </section>
 
-      {/* Teamwork statement */}
-      <section className="relative overflow-hidden border-b border-border-primary bg-bg-secondary py-28">
-        <div className="relative z-10 mx-auto max-w-7xl px-6">
-          <motion.h2
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="max-w-4xl text-3xl font-black leading-tight tracking-tight text-text-primary md:text-5xl"
-          >
-            {teamwork.headline}
-          </motion.h2>
-          <motion.p
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="mt-6 max-w-3xl whitespace-pre-line text-lg leading-relaxed text-text-secondary"
-          >
-            {teamwork.subhead}
-          </motion.p>
-        </div>
-      </section>
-
       {/* Team roles */}
-      <section className="border-b border-border-primary bg-bg-primary py-28">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="section-y bg-bg-primary">
+        <div className="wrap">
           <SectionHeader eyebrow={team.eyebrow} headline={team.headline} accent="최고의 팀" />
           <motion.div
             variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
-            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
           >
             {team.members.map((member, i) => {
               const Icon = teamIcons[i % teamIcons.length];
               return (
                 <motion.div
-                  key={i} variants={fadeInUp} whileHover={{ y: -8 }}
-                  className="rounded-3xl border border-border-primary bg-bg-secondary p-8 transition-colors hover:border-accent-primary"
+                  key={i} variants={fadeInUp}
+                  className="rounded-[var(--radius-card)] bg-bg-secondary p-7 transition-colors duration-300 hover:bg-bg-soft md:p-8"
                 >
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-primary/10 text-accent-primary">
-                    <Icon size={26} />
+                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-accent-primary shadow-[var(--shadow-card)]">
+                    <Icon size={24} />
                   </div>
-                  <h3 className="mb-3 text-xl font-bold text-text-primary">{member.role}</h3>
-                  <p className="text-sm leading-relaxed text-text-secondary">{member.desc}</p>
+                  <h3 className="mb-2.5 text-[19px] font-bold tracking-[-0.03em] text-text-primary">{member.role}</h3>
+                  <p className="text-[15px] leading-relaxed text-text-secondary">{member.desc}</p>
                 </motion.div>
               );
             })}

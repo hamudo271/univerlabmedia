@@ -5,156 +5,103 @@ import {
   CheckCircle2,
   ShieldCheck,
   Clock,
-  Plus,
-  Minus,
   Play,
   Star,
-  X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import HeroSlider from '../components/home/HeroSlider.jsx';
 import ScarcityBar from '../components/home/ScarcityBar.jsx';
 import ColumnHighlights from '../components/home/ColumnHighlights.jsx';
-import { FinalCta, ServiceCards, ProcessTimeline } from '../components/common/ui.jsx';
+import {
+  EASE,
+  fadeInUp,
+  stagger,
+  Accented,
+  SectionHeader,
+  FinalCta,
+  ServiceCards,
+  ProcessTimeline,
+  VideoLightbox,
+  FaqSection,
+} from '../components/common/ui.jsx';
 import { useContent } from '../context/ContentContext.jsx';
 
-// ── Animation variants ──────────────────────────────────────────
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
-};
-const stagger = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
-};
-
-/** Render a headline string, gradient-highlighting the `accent` substring. */
-const Accented = ({ text, accent, onDark = false }) => {
-  if (!accent || !text.includes(accent)) return <>{text}</>;
-  const [before, after] = text.split(accent);
-  return (
-    <>
-      {before}
-      <span className={onDark ? 'text-gradient-on-dark' : 'text-gradient'}>{accent}</span>
-      {after}
-    </>
-  );
-};
-
-const SectionHeader = ({ eyebrow, headline, accent, subhead, center }) => (
-  <div className={`mb-10 md:mb-16 ${center ? 'text-center' : ''}`}>
-    {eyebrow && (
-      <motion.span
-        initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-        className="mb-4 block text-sm font-bold uppercase tracking-[0.2em] text-accent-primary"
-      >
-        {eyebrow}
-      </motion.span>
-    )}
-    <motion.h2
-      initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-      className="whitespace-pre-line text-3xl font-black leading-tight tracking-tight text-text-primary md:text-5xl"
-    >
-      <Accented text={headline} accent={accent} />
-    </motion.h2>
-    {subhead && (
-      <motion.p
-        initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-        className={`mt-5 whitespace-pre-line text-lg text-text-secondary ${center ? 'mx-auto max-w-2xl' : 'max-w-2xl'}`}
-      >
-        {subhead}
-      </motion.p>
-    )}
-  </div>
-);
-
 /**
- * One evidence card. Filled surface rather than a hairline border, so it
- * stays visible on white. `anchor` is the copyright claim — the one number a
- * competitor cannot copy — and takes the brand gradient.
+ * One evidence tile inside the navy panel. `anchor` is the copyright claim —
+ * the one number a competitor cannot copy — and is lit in brand blue.
+ * dt comes first in the markup (valid <dl>); flex-col-reverse keeps the
+ * number visually on top.
  */
 function StatCard({ stat, anchor }) {
   return (
     <motion.div
       variants={fadeInUp}
-      className={`rounded-2xl p-7 ${anchor ? 'bg-brand-gradient text-white shadow-lg shadow-accent-primary/25' : 'bg-bg-secondary'}`}
+      className={`glass-tile relative flex flex-col-reverse justify-end rounded-[22px] p-6 md:p-7 ${
+        anchor ? 'ring-1 ring-accent-soft/40' : ''
+      }`}
     >
+      <div className="mt-5">
+        <dt className="text-[16px] font-bold tracking-[-0.02em] text-white md:text-[17px]">{stat.label}</dt>
+        {stat.href ? (
+          <Link
+            to={stat.href}
+            className="mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-accent-soft underline-offset-4 hover:underline"
+          >
+            {stat.note} <ArrowRight size={14} />
+          </Link>
+        ) : (
+          stat.note && <span className="mt-1.5 block text-[14px] leading-snug text-white/60">{stat.note}</span>
+        )}
+      </div>
       <dd
-        className={`m-0 text-5xl font-black tabular-nums leading-none tracking-[-0.02em] ${
-          anchor ? 'text-white' : 'text-text-primary'
+        className={`m-0 text-[clamp(44px,4.4vw,60px)] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${
+          anchor ? 'text-accent-soft' : 'text-white'
         }`}
       >
         {stat.value}
       </dd>
-      <dt className={`mt-4 text-base font-bold md:text-lg ${anchor ? 'text-white' : 'text-text-primary'}`}>
-        {stat.label}
-      </dt>
-      {stat.href ? (
-        <Link
-          to={stat.href}
-          className={`mt-1 inline-flex items-center gap-1 text-sm font-semibold hover:underline ${
-            anchor ? 'text-white' : 'text-accent-primary'
-          }`}
-        >
-          {stat.note} <ArrowRight size={14} />
-        </Link>
-      ) : (
-        stat.note && (
-          <span className={`mt-1 block text-sm ${anchor ? 'text-white/75' : 'text-text-secondary'}`}>
-            {stat.note}
-          </span>
-        )
-      )}
     </motion.div>
   );
 }
 
-// ── Brand intro — claim above, four evidence cards below ──
-// The hero directly above is black, so this band must stay light: a dark
-// fill here merges with it into one unbroken block and the section reads as
-// missing. Cards carry a filled surface (not a hairline border) so they are
-// visible on white, and the copyright claim takes the brand gradient.
+// ── Brand intro — claim on white, four evidence tiles in a navy panel ──
 const BrandIntro = () => {
   const { brandIntro } = useContent('home');
   const anchor = brandIntro.stats.findIndex((s) => s.value === '0건');
 
   return (
-    <section className="border-b border-border-primary bg-bg-primary py-20 md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
+    <section className="section-y bg-bg-primary">
+      <div className="wrap">
+        <div className="grid gap-8 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-16">
           <div>
-            <motion.span
-              initial="hidden" animate="visible" variants={fadeInUp}
-              className="mb-4 block text-sm font-bold uppercase tracking-[0.2em] text-accent-primary"
-            >
+            <motion.span initial="hidden" animate="visible" variants={fadeInUp} className="eyebrow mb-6">
               {brandIntro.eyebrow}
             </motion.span>
             <motion.h2
               initial="hidden" animate="visible" variants={fadeInUp}
-              className="whitespace-pre-line text-4xl font-black leading-[1.12] tracking-[-0.01em] text-text-primary md:text-6xl"
+              className="h-display whitespace-pre-line text-text-primary"
             >
               <Accented text={brandIntro.headline} accent={brandIntro.accent} />
             </motion.h2>
           </div>
-          <motion.p
-            initial="hidden" animate="visible" variants={fadeInUp}
-            className="text-lg leading-relaxed text-text-secondary"
-          >
+          <motion.p initial="hidden" animate="visible" variants={fadeInUp} className="lead text-text-secondary">
             {brandIntro.body.replace(/\n/g, ' ')}
           </motion.p>
         </div>
 
         {/* 증거 — animate (not whileInView) so the proof never depends on an
             observer firing; a stuck reveal used to leave this band empty. */}
-        <motion.dl
-          variants={stagger} initial="hidden" animate="visible"
-          className="m-0 mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-16 md:gap-5 lg:grid-cols-4"
-        >
-          {brandIntro.stats.map((s, i) => (
-            <StatCard key={s.label} stat={s} anchor={i === anchor} />
-          ))}
-        </motion.dl>
+        <div className="navy-panel mt-12 rounded-[var(--radius-panel)] p-4 sm:p-6 md:mt-16 md:p-8">
+          <motion.dl
+            variants={stagger} initial="hidden" animate="visible"
+            className="m-0 grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4"
+          >
+            {brandIntro.stats.map((s, i) => (
+              <StatCard key={s.label} stat={s} anchor={i === anchor} />
+            ))}
+          </motion.dl>
+        </div>
       </div>
     </section>
   );
@@ -164,42 +111,45 @@ const BrandIntro = () => {
 const Cases = ({ onPlay }) => {
   const { cases } = useContent('home');
   return (
-    <section className="bg-bg-secondary py-16 md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionHeader
-          eyebrow={cases.eyebrow} headline={cases.headline} accent={cases.accent} subhead={cases.subhead}
-        />
+    <section className="section-y bg-bg-secondary">
+      <div className="wrap">
+        <div className="mb-12 flex flex-col items-start justify-between gap-6 md:mb-16 md:flex-row md:items-end">
+          <SectionHeader
+            eyebrow={cases.eyebrow} headline={cases.headline} accent={cases.accent} subhead={cases.subhead} spacing=""
+          />
+          <Link to={cases.morePath} className="btn btn-secondary btn-sm hidden shrink-0 md:inline-flex">
+            {cases.moreLabel} <ArrowRight size={16} />
+          </Link>
+        </div>
         <motion.div
           variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }}
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
         >
           {cases.items.map((c, i) => (
             <motion.button
               key={c.videoId + i} variants={fadeInUp}
               onClick={() => onPlay(c.videoId)}
-              className="group relative aspect-video overflow-hidden rounded-2xl border border-border-primary bg-black text-left"
+              aria-label={`${c.tag} 제작 사례 영상 보기`}
+              className="group relative aspect-video overflow-hidden rounded-[20px] bg-navy text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
             >
               <img
                 src={`https://img.youtube.com/vi/${c.videoId}/hqdefault.jpg`}
                 alt=""
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-              <span className="absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-[11px] font-bold text-white backdrop-blur">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050b1f]/70 via-transparent to-transparent" />
+              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-bold text-text-primary">
                 {c.tag}
               </span>
-              <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 backdrop-blur transition-all duration-300 group-hover:scale-110 group-hover:bg-accent-primary">
-                <Play size={22} className="ml-0.5 fill-white text-white" />
+              <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/18 backdrop-blur-md transition-colors duration-300 group-hover:bg-accent-primary">
+                <Play size={17} className="ml-0.5 fill-white text-white" />
               </span>
             </motion.button>
           ))}
         </motion.div>
-        <div className="mt-14 text-center">
-          <Link
-            to={cases.morePath}
-            className="inline-flex items-center gap-2 rounded-full border border-border-primary bg-bg-primary px-8 py-4 font-bold text-text-primary transition-colors hover:border-accent-primary hover:text-accent-primary"
-          >
+        <div className="mt-10 text-center md:hidden">
+          <Link to={cases.morePath} className="btn btn-secondary">
             {cases.moreLabel} <ArrowRight size={18} />
           </Link>
         </div>
@@ -212,25 +162,25 @@ const Cases = ({ onPlay }) => {
 const Partners = () => {
   const { partners } = useContent('home');
   return (
-    <section className="border-b border-border-primary bg-bg-primary py-16 md:py-32">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-12 text-center md:mb-20">
+    <section className="bg-bg-primary py-[clamp(72px,8vw,120px)]">
+      <div className="wrap">
+        <div className="mb-12 text-center md:mb-16">
           <motion.span
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="mb-4 block text-sm font-bold uppercase tracking-[0.2em] text-accent-primary"
+            className="eyebrow mb-6"
           >
             {partners.eyebrow}
           </motion.span>
           <motion.h2
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="whitespace-pre-line text-2xl font-black tracking-tight text-text-primary md:text-4xl"
+            className="whitespace-pre-line text-[clamp(24px,2.6vw,36px)] font-extrabold leading-tight tracking-[-0.04em] text-text-primary"
           >
             <Accented text={partners.headline} accent={partners.accent} />
           </motion.h2>
         </div>
         <motion.div
           variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
-          className="grid grid-cols-2 gap-x-8 gap-y-14 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+          className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
         >
           {partners.items.map((p, i) => (
             <motion.div key={i} variants={fadeInUp} className="flex h-14 items-center justify-center">
@@ -240,7 +190,7 @@ const Partners = () => {
                 src={p.src}
                 alt={p.name}
                 loading="lazy"
-                className="h-7 w-auto max-w-[150px] object-contain opacity-55 grayscale mix-blend-multiply transition-all duration-300 hover:opacity-100 hover:grayscale-0 md:h-8"
+                className="h-7 w-auto max-w-[150px] object-contain opacity-60 grayscale mix-blend-multiply transition-[opacity,filter] duration-300 hover:opacity-100 hover:grayscale-0 md:h-8"
               />
             </motion.div>
           ))}
@@ -260,45 +210,43 @@ const Testimonials = () => {
   const shown = items.slice(page * perPage, page * perPage + perPage);
 
   return (
-    <section className="relative overflow-hidden border-y border-border-primary bg-bg-secondary py-16 md:py-28">
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
+    <section className="section-y bg-bg-secondary">
+      <div className="wrap">
         <SectionHeader
           eyebrow={testimonials.eyebrow} headline={testimonials.headline} accent={testimonials.accent} center
         />
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
           <AnimatePresence mode="wait">
             {shown.map((t, i) => (
-              <motion.div
+              <motion.figure
                 key={page + '-' + i}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="flex flex-col rounded-3xl border border-border-primary bg-bg-elevated p-8"
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
+                className="card m-0 flex flex-col p-7 md:p-8"
               >
-                <div className="mb-5 flex items-center justify-between">
+                <div className="mb-5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-primary/15 text-base font-black text-accent-primary">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-tint text-base font-extrabold text-accent-primary">
                       {t.name.charAt(0)}
                     </div>
                     <div>
                       <div className="font-bold text-text-primary">{t.name}</div>
-                      <div className="flex items-center gap-0.5 text-amber-400">
+                      <div className="flex items-center gap-0.5 text-[#ffb020]" aria-label={`별점 ${t.rating.toFixed(1)}점`}>
                         {Array.from({ length: 5 }).map((_, s) => (
-                          <Star key={s} size={13} className="fill-amber-400" />
+                          <Star key={s} size={13} className="fill-[#ffb020]" aria-hidden />
                         ))}
-                        <span className="ml-1 text-xs font-semibold text-text-secondary">
+                        <span className="ml-1 text-xs font-semibold tabular-nums text-text-muted">
                           {t.rating.toFixed(1)}
                         </span>
                       </div>
                     </div>
                   </div>
-                  {t.brand && (
-                    <img src={t.brand} alt="" className="max-h-6 w-auto object-contain opacity-70 dark:invert" />
-                  )}
+                  {t.brand && <img src={t.brand} alt="" className="max-h-6 w-auto object-contain opacity-70" />}
                 </div>
-                <p className="text-[15px] leading-relaxed text-text-secondary">{t.body}</p>
-              </motion.div>
+                <blockquote className="m-0 text-[15px] leading-relaxed text-text-secondary">{t.body}</blockquote>
+              </motion.figure>
             ))}
           </AnimatePresence>
         </div>
@@ -310,10 +258,15 @@ const Testimonials = () => {
                 key={i}
                 onClick={() => setPage(i)}
                 aria-label={`후기 페이지 ${i + 1}`}
-                className={`h-2 rounded-full transition-all ${
-                  i === page ? 'w-8 bg-accent-primary' : 'w-2 bg-border-primary'
-                }`}
-              />
+                aria-current={i === page ? 'true' : undefined}
+                className="flex h-8 items-center px-1"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-500 ease-[var(--ease-out-expo)] ${
+                    i === page ? 'w-8 bg-accent-primary' : 'w-2 bg-[#d1d6db]'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}
@@ -328,13 +281,13 @@ const Testimonials = () => {
 
 /** Shared browser-chrome shell. */
 const MockShell = ({ label, children }) => (
-  <div className="relative w-full overflow-hidden rounded-2xl border border-border-primary bg-bg-elevated shadow-xl">
-    <div className="flex items-center gap-1.5 border-b border-border-primary bg-bg-secondary px-4 py-3">
-      <span className="h-3 w-3 rounded-full bg-red-400/80" />
-      <span className="h-3 w-3 rounded-full bg-amber-400/80" />
-      <span className="h-3 w-3 rounded-full bg-green-400/80" />
+  <div className="relative w-full overflow-hidden rounded-[20px] bg-bg-elevated shadow-[0_1px_2px_rgba(0,27,55,0.04),0_32px_64px_-32px_rgba(0,27,55,0.28),0_0_0_1px_rgba(2,32,71,0.06)]">
+    <div className="flex items-center gap-1.5 border-b border-[rgba(2,32,71,0.06)] bg-bg-secondary px-4 py-3">
+      <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
       {label && (
-        <span className="ml-3 rounded-md bg-bg-primary px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-text-secondary">
+        <span className="ml-3 rounded-md bg-bg-primary px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-text-muted">
           {label}
         </span>
       )}
@@ -352,8 +305,8 @@ const MockChannels = () => (
         { subs: '3만', w: 'w-2/3' },
         { subs: '1만', w: 'w-2/5' },
       ].map((c, i) => (
-        <div key={i} className="flex items-center gap-4 rounded-xl border border-border-primary bg-bg-secondary/60 px-4 py-3.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-primary/12 text-[11px] font-black text-accent-primary">
+        <div key={i} className="flex items-center gap-4 rounded-xl bg-bg-secondary px-4 py-3.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-tint text-[11px] font-extrabold text-accent-primary">
             CH
           </span>
           <div className="min-w-0 flex-1">
@@ -361,18 +314,18 @@ const MockChannels = () => (
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border-primary/50">
               <motion.div
                 initial={{ width: 0 }} whileInView={{ width: '100%' }} viewport={{ once: true }}
-                transition={{ duration: 0.9, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 1.1, delay: 0.15 + i * 0.12, ease: EASE }}
                 className={`h-full rounded-full bg-accent-primary/70 ${c.w}`}
               />
             </div>
           </div>
           <div className="shrink-0 text-right">
-            <div className="text-sm font-black tabular-nums text-text-primary">{c.subs}</div>
-            <div className="text-[10px] font-bold text-emerald-500">▲ 구독자</div>
+            <div className="text-sm font-extrabold tabular-nums text-text-primary">{c.subs}</div>
+            <div className="text-[10px] font-bold text-[#0ca678]">▲ 구독자</div>
           </div>
         </div>
       ))}
-      <p className="pt-1 text-center text-[11px] font-semibold text-text-secondary">
+      <p className="pt-1 text-center text-[11px] font-semibold text-text-muted">
         유니버랩이 직접 운영하는 채널
       </p>
     </div>
@@ -391,7 +344,7 @@ const MockObjective = () => (
           className={`rounded-full px-3 py-1 text-[11px] font-bold ${
             i === 0
               ? 'bg-accent-primary text-white'
-              : 'border border-border-primary text-text-secondary'
+              : 'bg-bg-soft text-text-secondary'
           }`}
         >
           {t}
@@ -401,7 +354,7 @@ const MockObjective = () => (
     <div className="space-y-2.5">
       <div className="h-2 w-5/6 rounded-full bg-border-primary" />
       <div className="h-2 w-2/3 rounded-full bg-border-primary" />
-      <div className="rounded-lg border-l-2 border-accent-primary bg-accent-primary/8 px-3 py-2.5">
+      <div className="rounded-lg bg-accent-tint px-3 py-2.5">
         <div className="h-2 w-1/2 rounded-full bg-accent-primary/40" />
         <div className="mt-2 h-2 w-3/4 rounded-full bg-accent-primary/25" />
       </div>
@@ -413,9 +366,9 @@ const MockObjective = () => (
 /** Step 3 — 편집 타임라인 (멀티트랙 + 플레이헤드). */
 const MockTimeline = () => (
   <MockShell label="Edit Timeline">
-    <div className="mb-4 flex aspect-[16/6] items-center justify-center rounded-lg bg-gradient-to-br from-accent-primary/15 to-accent-secondary/10">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-bg-primary/70 backdrop-blur">
-        <Play size={16} className="ml-0.5 fill-text-primary text-text-primary" />
+    <div className="mb-4 flex aspect-[16/6] items-center justify-center rounded-lg bg-gradient-to-br from-[#0b1530] to-[#1b2f6b]">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur">
+        <Play size={16} className="ml-0.5 fill-white text-white" />
       </span>
     </div>
     <div className="relative space-y-2">
@@ -429,7 +382,7 @@ const MockTimeline = () => (
             <div
               key={i}
               className={`h-5 rounded ${w} ${
-                row === 0 ? 'bg-accent-primary/60' : row === 1 ? 'bg-accent-secondary/45' : 'bg-border-primary'
+                row === 0 ? 'bg-accent-primary/70' : row === 1 ? 'bg-accent-primary/30' : 'bg-border-primary'
               }`}
             />
           ))}
@@ -438,13 +391,13 @@ const MockTimeline = () => (
       {/* playhead */}
       <motion.div
         initial={{ left: '4%' }}
-        whileInView={{ left: ['4%', '88%'] }}
-        viewport={{ once: false, amount: 0.6 }}
-        transition={{ duration: 7, repeat: Infinity, repeatType: 'reverse', ease: 'linear' }}
-        className="absolute -top-1 bottom-0 w-px bg-red-400"
+        whileInView={{ left: '62%' }}
+        viewport={{ once: true, amount: 0.6 }}
+        transition={{ duration: 2.4, ease: EASE, delay: 0.3 }}
+        className="absolute -top-1 bottom-0 w-px bg-[#f04452]"
         style={{ left: '4%' }}
       >
-        <span className="absolute -left-[3px] -top-1 h-2 w-[7px] rounded-sm bg-red-400" />
+        <span className="absolute -left-[3px] -top-1 h-2 w-[7px] rounded-sm bg-[#f04452]" />
       </motion.div>
     </div>
   </MockShell>
@@ -454,9 +407,9 @@ const MockTimeline = () => (
 const MockRetention = () => (
   <MockShell label="사후 관리 리포트">
     <div className="mb-3 flex items-center gap-2">
-      <span className="rounded-md bg-border-primary/50 px-2 py-1 text-[10px] font-bold text-text-secondary">개선 전</span>
+      <span className="rounded-md bg-bg-soft px-2 py-1 text-[10px] font-bold text-text-secondary">개선 전</span>
       <span className="rounded-md bg-accent-primary px-2 py-1 text-[10px] font-bold text-white">개선 후</span>
-      <span className="ml-auto text-[10px] font-semibold text-text-secondary">시청 지속률</span>
+      <span className="ml-auto text-[10px] font-semibold text-text-muted">시청 지속률</span>
     </div>
     <svg viewBox="0 0 300 110" className="w-full" aria-hidden>
       <defs>
@@ -468,14 +421,14 @@ const MockRetention = () => (
       {/* 개선 전 — 급락하는 회색 곡선 */}
       <path
         d="M0,30 C40,38 70,74 120,86 C180,98 240,100 300,102"
-        fill="none" stroke="var(--border-primary)" strokeWidth="2.5" strokeDasharray="5 4"
+        fill="none" stroke="#c9cfd6" strokeWidth="2.5" strokeDasharray="5 4"
       />
       {/* 개선 후 — 완만하게 유지되는 브랜드 곡선 */}
       <motion.path
         d="M0,22 C50,26 90,38 150,46 C210,54 260,58 300,60"
         fill="none" stroke="var(--accent-primary)" strokeWidth="3" strokeLinecap="round"
         initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }}
-        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 1.4, ease: EASE }}
       />
       <path d="M0,22 C50,26 90,38 150,46 C210,54 260,58 300,60 L300,110 L0,110 Z" fill="url(#ret-fill)" />
       <circle cx="150" cy="46" r="4" fill="var(--accent-primary)" />
@@ -496,17 +449,17 @@ const MockQuota = () => {
             initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
             transition={{ duration: 0.3, delay: i * 0.03 }}
             className={`aspect-square rounded-md ${
-              i < filled ? 'bg-accent-primary/80' : 'border border-dashed border-border-primary'
+              i < filled ? 'bg-accent-primary' : 'border border-dashed border-[#c9cfd6]'
             }`}
           />
         ))}
       </div>
       <div className="mt-4 flex items-center justify-between">
         <div>
-          <div className="text-lg font-black tabular-nums text-text-primary">17 / 20</div>
-          <div className="text-[11px] text-text-secondary">품질 유지를 위한 월 한정 수량</div>
+          <div className="text-lg font-extrabold tabular-nums text-text-primary">17 / 20</div>
+          <div className="text-[11px] text-text-muted">품질 유지를 위한 월 한정 수량</div>
         </div>
-        <span className="rounded-full bg-red-500/10 px-3 py-1.5 text-[11px] font-bold text-red-500">
+        <span className="rounded-full bg-[#fdecee] px-3 py-1.5 text-[11px] font-bold text-[#e5484d]">
           마감 임박
         </span>
       </div>
@@ -520,29 +473,26 @@ const GROWTH_MOCKUPS = [MockChannels, MockObjective, MockTimeline, MockRetention
 const Growth = () => {
   const { growth } = useContent('home');
   return (
-    <section className="bg-bg-primary py-16 md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
+    <section className="section-y bg-bg-primary">
+      <div className="wrap">
         <SectionHeader eyebrow={growth.eyebrow} headline={growth.headline} accent="성장" center />
-        <div className="space-y-16 md:space-y-32">
+        <div className="space-y-20 md:space-y-32">
           {growth.steps.map((item, i) => {
             const flip = i % 2 === 1;
             const StepMock = GROWTH_MOCKUPS[i % GROWTH_MOCKUPS.length];
             return (
-              <div
-                key={item.step}
-                className="grid items-center gap-10 md:grid-cols-2 md:gap-16"
-              >
+              <div key={item.step} className="grid items-center gap-10 md:grid-cols-2 md:gap-20">
                 <motion.div
-                  initial={{ opacity: 0, x: flip ? 40 : -40 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-80px' }}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.9, ease: EASE }}
                   className={flip ? 'md:order-2' : ''}
                 >
-                  <span className="mb-5 inline-block rounded-full bg-accent-primary/10 px-4 py-1.5 text-sm font-bold text-accent-primary">
+                  <span className="mb-5 inline-flex h-8 items-center rounded-full bg-accent-tint px-3.5 text-[13px] font-bold text-accent-strong">
                     {item.step}
                   </span>
-                  <h3 className="mb-6 text-2xl font-black leading-snug text-text-primary md:text-3xl">
+                  <h3 className="mb-6 text-[clamp(22px,2.2vw,30px)] font-extrabold leading-snug tracking-[-0.035em] text-text-primary">
                     {item.title}
                   </h3>
                   <ul className="space-y-3">
@@ -555,13 +505,21 @@ const Growth = () => {
                   </ul>
                 </motion.div>
                 <motion.div
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 32 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-80px' }}
-                  transition={{ duration: 0.7, delay: 0.1 }}
-                  className={flip ? 'md:order-1' : ''}
+                  transition={{ duration: 1, delay: 0.08, ease: EASE }}
+                  className={`relative ${flip ? 'md:order-1' : ''}`}
                 >
-                  <StepMock />
+                  {/* soft brand glow behind each scene */}
+                  <div
+                    aria-hidden
+                    className="absolute -inset-6 -z-0 rounded-[40px] opacity-80 blur-2xl"
+                    style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(37,99,235,0.12), transparent 75%)' }}
+                  />
+                  <div className="relative">
+                    <StepMock />
+                  </div>
                 </motion.div>
               </div>
             );
@@ -576,42 +534,40 @@ const Growth = () => {
 const Safety = () => {
   const { safety } = useContent('home');
   const cards = [
-    { title: safety.card1Title, body: safety.card1Body, icon: ShieldCheck, tint: 'text-blue-400 bg-blue-500/10' },
-    { title: safety.card2Title, body: safety.card2Body, icon: Clock, tint: 'text-purple-400 bg-purple-500/10' },
+    { title: safety.card1Title, body: safety.card1Body, icon: ShieldCheck },
+    { title: safety.card2Title, body: safety.card2Body, icon: Clock },
   ];
   return (
-    <section className="relative overflow-hidden border-y border-border-primary bg-bg-secondary py-16 md:py-28">
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
-        <div className="mb-10 text-center md:mb-16">
+    <section className="section-y bg-bg-secondary">
+      <div className="wrap">
+        <div className="mb-12 text-center md:mb-16">
           <motion.h2
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="text-3xl font-black tracking-tight text-text-primary md:text-5xl"
+            className="h-section text-text-primary"
           >
-            <span className="text-gradient">2가지 안심제도</span>를 운영합니다
+            <span className="text-accent-primary">2가지 안심제도</span>를 운영합니다
           </motion.h2>
           <motion.p
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="mt-5 text-lg text-text-secondary"
+            className="lead mx-auto mt-5 max-w-2xl text-text-secondary"
           >
             {safety.subhead}
           </motion.p>
         </div>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <motion.div
+          variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
+          className="mx-auto grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+        >
           {cards.map((c, i) => (
-            <motion.div
-              key={i}
-              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-              whileHover={{ y: -8 }}
-              className="rounded-3xl border border-border-primary bg-bg-elevated p-10"
-            >
-              <div className={`mb-7 flex h-14 w-14 items-center justify-center rounded-2xl ${c.tint}`}>
-                <c.icon size={28} />
+            <motion.div key={i} variants={fadeInUp} className="card card-hover p-8 md:p-10">
+              <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-tint text-accent-primary">
+                <c.icon size={26} strokeWidth={2} />
               </div>
-              <h3 className="mb-4 text-2xl font-bold text-text-primary">{c.title}</h3>
-              <p className="whitespace-pre-line leading-relaxed text-text-secondary">{c.body}</p>
+              <h3 className="h-card mb-3 text-text-primary">{c.title}</h3>
+              <p className="whitespace-pre-line text-[15.5px] leading-relaxed text-text-secondary">{c.body}</p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -621,44 +577,46 @@ const Safety = () => {
 const Process = () => {
   const { process } = useContent('home');
   return (
-    <section className="bg-bg-primary py-16 md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Intro */}
+    <section className="section-y relative overflow-hidden bg-bg-primary">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(40% 50% at 0% 0%, rgba(37,99,235,0.07), transparent 70%), radial-gradient(36% 46% at 100% 100%, rgba(110,77,246,0.06), transparent 70%)',
+        }}
+      />
+      <div className="wrap relative">
         <div className="mx-auto max-w-2xl text-center">
           <motion.span
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="mb-4 block text-sm font-bold uppercase tracking-[0.2em] text-accent-primary"
+            className="eyebrow mb-6"
           >
             {process.eyebrow}
           </motion.span>
           <motion.h2
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="text-3xl font-black leading-tight tracking-tight text-text-primary md:text-5xl"
+            className="h-section text-text-primary"
           >
             고객 만족도를 최우선합니다
           </motion.h2>
           <motion.p
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="mt-5 text-text-secondary"
+            className="lead mt-5 text-text-secondary"
           >
             상담부터 완성까지, 유니버랩 미디어의 체계적인 7단계 작업 프로세스.
           </motion.p>
         </div>
 
-        {/* Horizontal timeline — scrolls on small screens, spans the row on large */}
-        <div className="mt-12 md:mt-20">
+        <div className="mt-14 md:mt-20">
           <ProcessTimeline steps={process.steps} />
         </div>
 
-        {/* CTA */}
         <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-          className="mt-16 text-center"
+          className="mt-14 text-center"
         >
-          <Link
-            to="/contact"
-            className="bg-brand-gradient inline-flex items-center gap-2 rounded-full px-8 py-4 font-bold text-white shadow-lg shadow-accent-primary/30 transition-transform hover:scale-105"
-          >
+          <Link to="/contact" className="btn btn-primary">
             상담 신청하기 <ArrowRight size={18} />
           </Link>
         </motion.div>
@@ -666,93 +624,6 @@ const Process = () => {
     </section>
   );
 };
-
-// ── FAQ accordion ───────────────────────────────────────────────
-const FAQ = () => {
-  const { faq } = useContent('home');
-  const [open, setOpen] = useState(null);
-  return (
-    /* id: BrandIntro 의 "환불 기준 보기" 링크가 여기로 내려온다 */
-    <section id="faq" className="scroll-mt-24 bg-bg-secondary py-16 md:py-28">
-      <div className="mx-auto max-w-4xl px-6">
-        <SectionHeader eyebrow={faq.eyebrow} headline={faq.headline} center />
-        <div className="border-t border-border-primary">
-          {faq.items.map((item, i) => (
-            <div key={i} className="border-b border-border-primary">
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                className="group flex w-full items-center justify-between py-6 text-left"
-              >
-                <span className="pr-6 text-lg font-bold text-text-primary group-hover:text-accent-primary">
-                  {item.q}
-                </span>
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                    open === i
-                      ? 'border-accent-primary bg-accent-primary text-white'
-                      : 'border-border-primary text-text-secondary'
-                  }`}
-                >
-                  {open === i ? <Minus size={18} /> : <Plus size={18} />}
-                </span>
-              </button>
-              <AnimatePresence>
-                {open === i && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="overflow-hidden"
-                  >
-                    <p className="ml-1 whitespace-pre-line border-l-2 border-accent-primary pb-6 pl-4 leading-relaxed text-text-secondary">
-                      {item.a}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-// ── Final CTA ───────────────────────────────────────────────────
-// ── YouTube lightbox ────────────────────────────────────────────
-const Lightbox = ({ videoId, onClose }) => (
-  <AnimatePresence>
-    {videoId && (
-      <motion.div
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 backdrop-blur"
-      >
-        <button
-          onClick={onClose}
-          aria-label="닫기"
-          className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-        >
-          <X size={22} />
-        </button>
-        <motion.div
-          initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.92, opacity: 0 }}
-          onClick={(e) => e.stopPropagation()}
-          className="aspect-video w-full max-w-4xl overflow-hidden rounded-2xl bg-black shadow-2xl"
-        >
-          <iframe
-            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`}
-            title="유니버랩 미디어 제작 사례"
-            className="h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </motion.div>
-      </motion.div>
-    )}
-  </AnimatePresence>
-);
 
 // ── Page ────────────────────────────────────────────────────────
 const Home = () => {
@@ -772,9 +643,10 @@ const Home = () => {
       <Process />
       <ServiceCards withMore />
       <ColumnHighlights />
-      <FAQ />
+      {/* id: BrandIntro 의 "환불 기준 보기" 링크가 여기로 내려온다 */}
+      <FaqSection id="faq" />
       <FinalCta />
-      <Lightbox videoId={video} onClose={() => setVideo(null)} />
+      <VideoLightbox videoId={video} onClose={() => setVideo(null)} />
       <ScarcityBar />
     </div>
   );

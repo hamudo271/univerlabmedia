@@ -21,7 +21,7 @@ const renderTitle = (title, accent) => {
     return (
       <span key={li} className="block">
         {before}
-        <span className="text-gradient">{accent}</span>
+        <span className="text-accent-soft">{accent}</span>
         {after}
       </span>
     );
@@ -53,7 +53,7 @@ const HeroSlider = () => {
 
   return (
     <section
-      className="relative h-screen min-h-[640px] w-full overflow-hidden bg-black"
+      className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-navy pt-16 lg:pt-[76px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -61,10 +61,10 @@ const HeroSlider = () => {
       <AnimatePresence mode="sync">
         <motion.div
           key={index}
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ opacity: { duration: 1 }, scale: { duration: 6, ease: 'linear' } }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0"
         >
           <img
@@ -79,20 +79,26 @@ const HeroSlider = () => {
         </motion.div>
       </AnimatePresence>
 
-      {/* Cinematic overlays */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/25" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50" />
-      {/* Brand color glow */}
+      {/* Navy shade — heavy on the left where the copy sits, so text baked
+          into the thumbnails never competes with the headline. */}
       <div
-        className="absolute inset-0 opacity-70"
+        className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(900px circle at 12% 90%, rgba(91,140,255,0.22), transparent 55%), radial-gradient(760px circle at 85% 15%, rgba(167,139,250,0.18), transparent 55%)',
+            'linear-gradient(90deg, rgba(4,12,34,0.94) 0%, rgba(6,18,46,0.86) 38%, rgba(12,38,86,0.55) 68%, rgba(8,20,46,0.62) 100%)',
+        }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#050b1f] via-transparent to-[#050b1f]/40" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(60% 70% at 8% 100%, rgba(37,99,235,0.30), transparent 70%), radial-gradient(45% 55% at 92% 0%, rgba(110,77,246,0.24), transparent 70%)',
         }}
       />
 
       {/* Content */}
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-6">
+      <div className="wrap relative z-10 flex h-full items-center">
         <div className="max-w-3xl">
           <AnimatePresence mode="wait">
             <motion.div
@@ -100,29 +106,20 @@ const HeroSlider = () => {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             >
-              <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-white/90 backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent-soft" />
-                {slide.eyebrow}
-              </span>
-              <h1 className="mb-6 text-4xl font-black leading-[1.12] tracking-tight text-white md:text-6xl lg:text-7xl">
+              <span className="eyebrow-dark mb-7">{slide.eyebrow}</span>
+              <h1 className="mb-6 text-[clamp(36px,5vw,68px)] font-extrabold leading-[1.13] tracking-[-0.04em] text-white">
                 {renderTitle(slide.title, slide.accent)}
               </h1>
-              <p className="mb-10 max-w-xl whitespace-pre-line text-base leading-relaxed text-white/70 md:text-lg">
+              <p className="lead mb-10 max-w-xl whitespace-pre-line text-white/75">
                 {slide.desc}
               </p>
               <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  to="/contact"
-                  className="bg-brand-gradient inline-flex items-center gap-2 rounded-full px-8 py-4 text-base font-bold text-white shadow-lg shadow-accent-primary/40 transition-all hover:scale-[1.03] active:scale-95"
-                >
+                <Link to="/contact" className="btn btn-primary">
                   {heroSlides.ctaPrimary} <ArrowRight size={18} />
                 </Link>
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 px-8 py-4 text-base font-bold text-white transition-all hover:bg-white/10"
-                >
+                <Link to="/portfolio" className="btn btn-glass">
                   <Play size={16} className="fill-white" /> {heroSlides.ctaSecondary}
                 </Link>
               </div>
@@ -132,12 +129,12 @@ const HeroSlider = () => {
       </div>
 
       {/* Controls — bottom bar */}
-      <div className="absolute bottom-10 left-0 right-0 z-20 mx-auto flex max-w-7xl items-center gap-6 px-6">
+      <div className="wrap absolute bottom-8 left-0 right-0 z-20 flex items-center gap-6 md:bottom-10">
         <span className="text-sm font-bold tabular-nums text-white">
           {String(index + 1).padStart(2, '0')}
           <span className="text-white/40"> / {String(total).padStart(2, '0')}</span>
         </span>
-        <div className="relative h-[2px] flex-1 max-w-xs overflow-hidden rounded-full bg-white/20">
+        <div className="relative hidden h-[2px] max-w-xs flex-1 overflow-hidden rounded-full bg-white/20 md:block">
           <motion.div
             key={index + (paused ? '-p' : '')}
             className="absolute inset-y-0 left-0 bg-accent-soft"
@@ -150,14 +147,14 @@ const HeroSlider = () => {
           <button
             onClick={() => go(-1)}
             aria-label="이전 슬라이드"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
+            className="btn-glass flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             onClick={() => go(1)}
             aria-label="다음 슬라이드"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10"
+            className="btn-glass flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors"
           >
             <ChevronRight size={18} />
           </button>
@@ -165,7 +162,7 @@ const HeroSlider = () => {
       </div>
 
       {/* Dots */}
-      <div className="absolute bottom-10 left-1/2 z-20 flex -translate-x-1/2 gap-2 md:hidden">
+      <div className="absolute bottom-[50px] left-1/2 z-20 flex -translate-x-1/2 gap-2 md:hidden">
         {slides.map((_, i) => (
           <button
             key={i}

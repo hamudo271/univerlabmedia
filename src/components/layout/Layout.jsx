@@ -4,7 +4,7 @@ import Footer from './Footer';
 
 const Layout = ({ children }) => {
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col font-sans transition-colors duration-300">
+    <div className="flex min-h-screen flex-col bg-bg-primary font-sans text-text-primary">
       <Header />
       <main className="flex-grow">
         {children}
