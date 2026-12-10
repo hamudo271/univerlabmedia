@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, X, CheckCircle2, Plus } from 'lucide-react';
+import { Well, ServiceViz } from './visuals.jsx';
 import { useContent } from '../../context/ContentContext.jsx';
 
 // 사이트 전체가 쓰는 하나의 가속 곡선 (index.css --ease-out-expo 와 같은 값)
@@ -252,14 +253,6 @@ export const ProcessTimeline = ({ steps }) => (
   </div>
 );
 
-/** Hexagon logo watermark — echoes the UNIVER LAB brand mark. */
-export const HexMark = ({ className = '' }) => (
-  <svg viewBox="0 0 100 100" fill="none" className={className} aria-hidden>
-    <path d="M50 4 L91 27 V73 L50 96 L9 73 V27 Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
-    <path d="M50 26 L72 39 V65 L50 78 L28 65 V39 Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" opacity="0.6" />
-  </svg>
-);
-
 /**
  * Service navigation cards — one per /service/:id detail page.
  * Shared by Home, Service and Company so the four detail pages are always
@@ -271,7 +264,7 @@ export const ServiceCards = ({ withMore = false, tone = 'secondary' }) => {
   const items = services.items;
   // 페이지마다 앞뒤 섹션이 달라, 흰/회 교차가 끊기지 않도록 배경을 넘겨받는다.
   const fill = tone === 'primary' ? 'bg-bg-primary' : 'bg-bg-secondary';
-  const cardFill = tone === 'primary' ? 'bg-bg-secondary shadow-none' : '';
+  const cardFill = tone === 'primary' ? 'ring-1 ring-[rgba(2,32,71,0.06)]' : '';
   return (
     <section className={`section-y ${fill}`}>
       <div className="wrap">
@@ -280,19 +273,21 @@ export const ServiceCards = ({ withMore = false, tone = 'secondary' }) => {
           variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
         >
-          {items.map((s) => (
+          {items.map((s, i) => (
             <motion.div key={s.id} variants={fadeInUp}>
               <Link
                 to={`/service/${s.id}`}
-                className={`card card-hover group relative flex min-h-[188px] flex-col justify-between overflow-hidden p-7 sm:min-h-[260px] md:min-h-[300px] ${cardFill}`}
+                className={`card card-hover group flex h-full flex-col overflow-hidden ${cardFill}`}
               >
-                <HexMark className="absolute -bottom-8 -right-8 h-40 w-40 text-accent-tint transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:rotate-[30deg]" />
-                <span className="relative self-start rounded-full bg-accent-tint px-3 py-1.5 text-[12px] font-bold tracking-[-0.01em] text-accent-strong">
-                  {s.subtitle}
-                </span>
-                <div className="relative">
-                  <h3 className="h-card text-text-primary">{s.title}</h3>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-bold text-accent-primary">
+                <Well className="h-[150px] md:h-[168px]">
+                  <ServiceViz index={i} />
+                </Well>
+                <div className="flex flex-1 flex-col p-6 md:p-7">
+                  <span className="self-start rounded-full bg-accent-tint px-2.5 py-1 text-[11.5px] font-bold tracking-[-0.01em] text-accent-strong">
+                    {s.subtitle}
+                  </span>
+                  <h3 className="h-card mt-4 text-text-primary">{s.title}</h3>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[15px] font-bold text-accent-primary">
                     자세히 보기
                     <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
