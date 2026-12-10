@@ -7,6 +7,13 @@ import {
   Clock,
   Play,
   Star,
+  MessagesSquare,
+  FileText,
+  CalendarDays,
+  Camera,
+  Clapperboard,
+  RefreshCw,
+  Rocket,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -21,51 +28,78 @@ import {
   SectionHeader,
   FinalCta,
   ServiceCards,
-  ProcessTimeline,
   VideoLightbox,
   FaqSection,
 } from '../components/common/ui.jsx';
+import { Well, TransparencyViz, FocusViz } from '../components/common/visuals.jsx';
 import { useContent } from '../context/ContentContext.jsx';
+
+/** Ring gauge drawn once on load; the value sits in the middle. */
+function Ring({ children, anchor, delay }) {
+  return (
+    <div className="relative mx-auto flex h-[104px] w-[104px] items-center justify-center sm:h-[132px] sm:w-[132px] md:h-[148px] md:w-[148px]">
+      <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
+        <motion.circle
+          cx="60" cy="60" r="52" fill="none" strokeWidth="6" strokeLinecap="round"
+          stroke={anchor ? '#7fa8ff' : 'url(#ring-grad)'}
+          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
+          transition={{ duration: 1.6, ease: EASE, delay }}
+        />
+      </svg>
+      <span
+        className="absolute inset-3 rounded-full"
+        style={{ background: 'radial-gradient(circle at 50% 35%, rgba(59,124,245,0.22), transparent 70%)' }}
+        aria-hidden
+      />
+      {children}
+    </div>
+  );
+}
 
 /**
  * One evidence tile inside the navy panel. `anchor` is the copyright claim —
  * the one number a competitor cannot copy — and is lit in brand blue.
  * dt comes first in the markup (valid <dl>); flex-col-reverse keeps the
- * number visually on top.
+ * ring visually on top.
  */
-function StatCard({ stat, anchor }) {
+function StatCard({ stat, anchor, i }) {
   return (
     <motion.div
       variants={fadeInUp}
-      className={`glass-tile relative flex flex-col-reverse justify-end rounded-[22px] p-6 md:p-7 ${
+      className={`glass-tile relative flex flex-col-reverse justify-end rounded-[22px] px-3 pb-6 pt-6 text-center sm:px-5 sm:pb-7 sm:pt-8 ${
         anchor ? 'ring-1 ring-accent-soft/40' : ''
       }`}
     >
-      <div className="mt-5">
-        <dt className="text-[16px] font-bold tracking-[-0.02em] text-white md:text-[17px]">{stat.label}</dt>
+      <div className="mt-5 sm:mt-6">
+        <dt className="text-[14.5px] font-bold tracking-[-0.02em] text-white sm:text-[16px] md:text-[17px]">{stat.label}</dt>
         {stat.href ? (
           <Link
             to={stat.href}
-            className="mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-accent-soft underline-offset-4 hover:underline"
+            className="mt-1.5 inline-flex items-center gap-1 text-[13.5px] font-semibold text-accent-soft underline-offset-4 hover:underline"
           >
             {stat.note} <ArrowRight size={14} />
           </Link>
         ) : (
-          stat.note && <span className="mt-1.5 block text-[14px] leading-snug text-white/60">{stat.note}</span>
+          stat.note && <span className="mt-1.5 block text-[13.5px] leading-snug text-white/55">{stat.note}</span>
         )}
       </div>
-      <dd
-        className={`m-0 text-[clamp(44px,4.4vw,60px)] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${
-          anchor ? 'text-accent-soft' : 'text-white'
-        }`}
-      >
-        {stat.value}
+      <dd className="m-0">
+        <Ring anchor={anchor} delay={0.2 + i * 0.12}>
+          <span
+            className={`relative text-[clamp(24px,2.6vw,38px)] font-extrabold leading-none tracking-[-0.045em] tabular-nums ${
+              anchor ? 'text-accent-soft' : 'text-white'
+            }`}
+          >
+            {stat.value}
+          </span>
+        </Ring>
       </dd>
     </motion.div>
   );
 }
 
-// ── Brand intro — claim on white, four evidence tiles in a navy panel ──
+// ── Brand intro — claim on white, four evidence rings in a navy panel ──
 const BrandIntro = () => {
   const { brandIntro } = useContent('home');
   const anchor = brandIntro.stats.findIndex((s) => s.value === '0건');
@@ -92,13 +126,34 @@ const BrandIntro = () => {
 
         {/* 증거 — animate (not whileInView) so the proof never depends on an
             observer firing; a stuck reveal used to leave this band empty. */}
-        <div className="navy-panel mt-12 rounded-[var(--radius-panel)] p-4 sm:p-6 md:mt-16 md:p-8">
+        <div className="navy-panel mt-12 rounded-[var(--radius-panel)] p-4 sm:p-6 md:mt-16 md:p-10">
+          <svg width="0" height="0" className="absolute" aria-hidden>
+            <defs>
+              <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#7fa8ff" />
+                <stop offset="60%" stopColor="#3b7cf5" />
+                <stop offset="100%" stopColor="#6e4df6" />
+              </linearGradient>
+            </defs>
+          </svg>
+          {/* dotted horizon — the WebsLab-family texture, kept low and quiet */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2"
+            style={{
+              backgroundImage: 'radial-gradient(rgba(127,168,255,0.35) 1px, transparent 1.2px)',
+              backgroundSize: '14px 14px',
+              maskImage: 'linear-gradient(180deg, transparent, #000 90%)',
+              WebkitMaskImage: 'linear-gradient(180deg, transparent, #000 90%)',
+              opacity: 0.5,
+            }}
+          />
           <motion.dl
             variants={stagger} initial="hidden" animate="visible"
-            className="m-0 grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4"
+            className="relative m-0 grid grid-cols-2 gap-2.5 sm:gap-3 md:gap-4 lg:grid-cols-4"
           >
             {brandIntro.stats.map((s, i) => (
-              <StatCard key={s.label} stat={s} anchor={i === anchor} />
+              <StatCard key={s.label} stat={s} anchor={i === anchor} i={i} />
             ))}
           </motion.dl>
         </div>
@@ -107,30 +162,53 @@ const BrandIntro = () => {
   );
 };
 
-// ── Case showcase (YouTube grid + lightbox) ─────────────────────
+// ── Case showcase — one featured case, the rest around it ───────
 const Cases = ({ onPlay }) => {
   const { cases } = useContent('home');
+  const [first, ...rest] = cases.items;
+  const small = rest.slice(0, 7);
   return (
     <section className="section-y bg-bg-secondary">
       <div className="wrap">
-        <div className="mb-12 flex flex-col items-start justify-between gap-6 md:mb-16 md:flex-row md:items-end">
-          <SectionHeader
-            eyebrow={cases.eyebrow} headline={cases.headline} accent={cases.accent} subhead={cases.subhead} spacing=""
-          />
-          <Link to={cases.morePath} className="btn btn-secondary btn-sm hidden shrink-0 md:inline-flex">
-            {cases.moreLabel} <ArrowRight size={16} />
-          </Link>
-        </div>
+        <SectionHeader
+          eyebrow={cases.eyebrow} headline={cases.headline} accent={cases.accent} subhead={cases.subhead}
+        />
         <motion.div
           variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
+          className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 lg:gap-5"
         >
-          {cases.items.map((c, i) => (
+          {first && (
+            <motion.button
+              variants={fadeInUp}
+              onClick={() => onPlay(first.videoId)}
+              aria-label={`${first.tag} 제작 사례 영상 보기`}
+              className="group relative col-span-2 aspect-video overflow-hidden rounded-[24px] bg-navy text-left shadow-[var(--shadow-lift)] lg:row-span-2 lg:aspect-auto"
+            >
+              <img
+                src={`https://img.youtube.com/vi/${first.videoId}/maxresdefault.jpg`}
+                onError={(e) => { e.currentTarget.src = `https://img.youtube.com/vi/${first.videoId}/hqdefault.jpg`; }}
+                alt=""
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
+              />
+              <span className="absolute inset-0 bg-gradient-to-t from-[#050b1f]/85 via-[#050b1f]/10 to-transparent" />
+              <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-bold text-text-primary">
+                {first.tag}
+              </span>
+              <span className="absolute bottom-5 left-5 flex items-center gap-3 md:bottom-7 md:left-7">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-[0_12px_28px_-8px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-110">
+                  <Play size={20} className="ml-0.5 fill-accent-primary text-accent-primary" />
+                </span>
+                <span className="text-[15px] font-bold text-white">대표 사례 보기</span>
+              </span>
+            </motion.button>
+          )}
+          {small.map((c, i) => (
             <motion.button
               key={c.videoId + i} variants={fadeInUp}
               onClick={() => onPlay(c.videoId)}
               aria-label={`${c.tag} 제작 사례 영상 보기`}
-              className="group relative aspect-video overflow-hidden rounded-[20px] bg-navy text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+              className="group relative aspect-video overflow-hidden rounded-[18px] bg-navy text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
             >
               <img
                 src={`https://img.youtube.com/vi/${c.videoId}/hqdefault.jpg`}
@@ -138,61 +216,78 @@ const Cases = ({ onPlay }) => {
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050b1f]/70 via-transparent to-transparent" />
-              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-bold text-text-primary">
+              <span className="absolute inset-0 bg-gradient-to-t from-[#050b1f]/60 via-transparent to-transparent" />
+              <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-text-primary">
                 {c.tag}
               </span>
-              <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/18 backdrop-blur-md transition-colors duration-300 group-hover:bg-accent-primary">
-                <Play size={17} className="ml-0.5 fill-white text-white" />
+              <span className="absolute bottom-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-accent-primary">
+                <Play size={14} className="ml-0.5 fill-white text-white" />
               </span>
             </motion.button>
           ))}
+          <motion.div variants={fadeInUp}>
+            <Link
+              to={cases.morePath}
+              className="group flex aspect-video h-full w-full flex-col justify-between rounded-[18px] bg-navy p-4 text-white transition-colors duration-300 hover:bg-[#13224d] md:p-5"
+            >
+              <span className="text-[12px] font-bold tracking-[0.04em] text-accent-soft">PORTFOLIO</span>
+              <span className="flex items-end justify-between gap-2">
+                <span className="text-[15px] font-bold leading-snug md:text-[17px]">{cases.moreLabel}</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition-colors duration-300 group-hover:bg-accent-primary">
+                  <ArrowRight size={16} />
+                </span>
+              </span>
+            </Link>
+          </motion.div>
         </motion.div>
-        <div className="mt-10 text-center md:hidden">
-          <Link to={cases.morePath} className="btn btn-secondary">
-            {cases.moreLabel} <ArrowRight size={18} />
-          </Link>
-        </div>
       </div>
     </section>
   );
 };
 
-// ── Partner logo wall ───────────────────────────────────────────
+// ── Partner logo wall — hairline grid ──────────────────────────
 const Partners = () => {
   const { partners } = useContent('home');
+  const items = partners.items;
+  // pad to a multiple of 6 so the 2/3/6-column grids never show a gap cell
+  const pad = (6 - (items.length % 6)) % 6;
   return (
     <section className="bg-bg-primary py-[clamp(72px,8vw,120px)]">
       <div className="wrap">
-        <div className="mb-12 text-center md:mb-16">
-          <motion.span
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="eyebrow mb-6"
-          >
-            {partners.eyebrow}
-          </motion.span>
-          <motion.h2
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="whitespace-pre-line text-[clamp(24px,2.6vw,36px)] font-extrabold leading-tight tracking-[-0.04em] text-text-primary"
-          >
-            <Accented text={partners.headline} accent={partners.accent} />
-          </motion.h2>
+        <div className="mb-10 flex flex-col items-start justify-between gap-5 md:mb-12 md:flex-row md:items-end">
+          <div>
+            <motion.span
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="eyebrow mb-5"
+            >
+              {partners.eyebrow}
+            </motion.span>
+            <motion.h2
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="whitespace-pre-line text-[clamp(24px,2.6vw,36px)] font-extrabold leading-tight tracking-[-0.04em] text-text-primary"
+            >
+              <Accented text={partners.headline} accent={partners.accent} />
+            </motion.h2>
+          </div>
         </div>
         <motion.div
           variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
-          className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+          className="grid grid-cols-2 gap-px overflow-hidden rounded-[24px] bg-[#e9ecf0] ring-1 ring-[#e9ecf0] sm:grid-cols-3 lg:grid-cols-6"
         >
-          {partners.items.map((p, i) => (
-            <motion.div key={i} variants={fadeInUp} className="flex h-14 items-center justify-center">
+          {items.map((p, i) => (
+            <motion.div key={i} variants={fadeInUp} className="flex h-24 items-center justify-center bg-white px-4 md:h-28">
               {/* Trimmed assets + fixed height + multiply blend = uniform optical
                   weight even for logos with baked-in white backgrounds. */}
               <img
                 src={p.src}
                 alt={p.name}
                 loading="lazy"
-                className="h-7 w-auto max-w-[150px] object-contain opacity-60 grayscale mix-blend-multiply transition-[opacity,filter] duration-300 hover:opacity-100 hover:grayscale-0 md:h-8"
+                className="h-7 w-auto max-w-[140px] object-contain opacity-60 grayscale mix-blend-multiply transition-[opacity,filter] duration-300 hover:opacity-100 hover:grayscale-0 md:h-8"
               />
             </motion.div>
+          ))}
+          {Array.from({ length: pad }).map((_, i) => (
+            <div key={`pad-${i}`} className="h-24 bg-white md:h-28" aria-hidden />
           ))}
         </motion.div>
       </div>
@@ -489,8 +584,11 @@ const Growth = () => {
                   transition={{ duration: 0.9, ease: EASE }}
                   className={flip ? 'md:order-2' : ''}
                 >
-                  <span className="mb-5 inline-flex h-8 items-center rounded-full bg-accent-tint px-3.5 text-[13px] font-bold text-accent-strong">
-                    {item.step}
+                  <span className="mb-5 flex items-center gap-3">
+                    <span className="inline-flex h-8 items-center rounded-full bg-accent-primary px-3.5 text-[13px] font-bold text-white">
+                      {item.step}
+                    </span>
+                    <span className="h-px w-12 bg-border-primary" aria-hidden />
                   </span>
                   <h3 className="mb-6 text-[clamp(22px,2.2vw,30px)] font-extrabold leading-snug tracking-[-0.035em] text-text-primary">
                     {item.title}
@@ -511,15 +609,12 @@ const Growth = () => {
                   transition={{ duration: 1, delay: 0.08, ease: EASE }}
                   className={`relative ${flip ? 'md:order-1' : ''}`}
                 >
-                  {/* soft brand glow behind each scene */}
-                  <div
-                    aria-hidden
-                    className="absolute -inset-6 -z-0 rounded-[40px] opacity-80 blur-2xl"
-                    style={{ background: 'radial-gradient(60% 60% at 50% 50%, rgba(37,99,235,0.12), transparent 75%)' }}
-                  />
-                  <div className="relative">
-                    <StepMock />
-                  </div>
+                  {/* tinted stage — each scene floats in its own lit well */}
+                  <Well className="rounded-[28px] px-6 py-10 sm:px-10 md:px-12 md:py-14">
+                    <div className="relative w-full max-w-[440px]">
+                      <StepMock />
+                    </div>
+                  </Well>
                 </motion.div>
               </div>
             );
@@ -530,50 +625,64 @@ const Growth = () => {
   );
 };
 
-// ── Safety (2 안심제도) ─────────────────────────────────────────
+// ── Safety (2 안심제도) — lit panel, illustrated cards ───────────
 const Safety = () => {
   const { safety } = useContent('home');
   const cards = [
-    { title: safety.card1Title, body: safety.card1Body, icon: ShieldCheck },
-    { title: safety.card2Title, body: safety.card2Body, icon: Clock },
+    { title: safety.card1Title, body: safety.card1Body, icon: ShieldCheck, Viz: TransparencyViz },
+    { title: safety.card2Title, body: safety.card2Body, icon: Clock, Viz: FocusViz },
   ];
   return (
     <section className="section-y bg-bg-secondary">
       <div className="wrap">
-        <div className="mb-12 text-center md:mb-16">
-          <motion.h2
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="h-section text-text-primary"
-          >
-            <span className="text-accent-primary">2가지 안심제도</span>를 운영합니다
-          </motion.h2>
-          <motion.p
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="lead mx-auto mt-5 max-w-2xl text-text-secondary"
-          >
-            {safety.subhead}
-          </motion.p>
-        </div>
-        <motion.div
-          variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
-          className="mx-auto grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+        <div
+          className="rounded-[var(--radius-panel)] p-5 shadow-[0_0_0_1px_rgba(37,99,235,0.08),0_40px_80px_-48px_rgba(37,99,235,0.35)] sm:p-8 md:p-12"
+          style={{ background: 'linear-gradient(160deg, #eef4ff 0%, #f6f8fc 45%, #f1eefe 100%)' }}
         >
-          {cards.map((c, i) => (
-            <motion.div key={i} variants={fadeInUp} className="card card-hover p-8 md:p-10">
-              <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-tint text-accent-primary">
-                <c.icon size={26} strokeWidth={2} />
-              </div>
-              <h3 className="h-card mb-3 text-text-primary">{c.title}</h3>
-              <p className="whitespace-pre-line text-[15.5px] leading-relaxed text-text-secondary">{c.body}</p>
-            </motion.div>
-          ))}
-        </motion.div>
+          <div className="mb-10 grid gap-5 md:mb-12 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-12">
+            <motion.h2
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="h-section text-text-primary"
+            >
+              <span className="text-accent-primary">2가지 안심제도</span>를 운영합니다
+            </motion.h2>
+            <motion.p
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="lead text-text-secondary"
+            >
+              {safety.subhead}
+            </motion.p>
+          </div>
+          <motion.div
+            variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+          >
+            {cards.map((c, i) => (
+              <motion.div key={i} variants={fadeInUp} className="card card-hover overflow-hidden">
+                <Well className="h-[200px] md:h-[220px]">
+                  <c.Viz />
+                </Well>
+                <div className="p-7 md:p-9">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-tint text-accent-primary">
+                      <c.icon size={18} strokeWidth={2.2} />
+                    </span>
+                    <h3 className="h-card text-text-primary">{c.title}</h3>
+                  </div>
+                  <p className="whitespace-pre-line text-[15.5px] leading-relaxed text-text-secondary">{c.body}</p>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
       </div>
     </section>
   );
 };
 
-// ── Process (horizontal numbered timeline) ──────────────────────
+// ── Process — seven step cards and a closing CTA card ───────────
+const STEP_ICONS = [MessagesSquare, FileText, CalendarDays, Camera, Clapperboard, RefreshCw, Rocket];
+
 const Process = () => {
   const { process } = useContent('home');
   return (
@@ -583,43 +692,74 @@ const Process = () => {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(40% 50% at 0% 0%, rgba(37,99,235,0.07), transparent 70%), radial-gradient(36% 46% at 100% 100%, rgba(110,77,246,0.06), transparent 70%)',
+            'radial-gradient(40% 50% at 0% 10%, rgba(37,99,235,0.07), transparent 70%), radial-gradient(36% 46% at 100% 100%, rgba(110,77,246,0.07), transparent 70%)',
         }}
       />
       <div className="wrap relative">
-        <div className="mx-auto max-w-2xl text-center">
-          <motion.span
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="eyebrow mb-6"
-          >
-            {process.eyebrow}
-          </motion.span>
-          <motion.h2
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="h-section text-text-primary"
-          >
-            고객 만족도를 최우선합니다
-          </motion.h2>
+        <div className="mb-12 grid gap-5 md:mb-16 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-12">
+          <div>
+            <motion.span
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="eyebrow mb-6"
+            >
+              {process.eyebrow}
+            </motion.span>
+            <motion.h2
+              initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
+              className="h-section text-text-primary"
+            >
+              고객 만족도를 최우선합니다
+            </motion.h2>
+          </div>
           <motion.p
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-            className="lead mt-5 text-text-secondary"
+            className="lead text-text-secondary"
           >
             상담부터 완성까지, 유니버랩 미디어의 체계적인 7단계 작업 프로세스.
           </motion.p>
         </div>
 
-        <div className="mt-14 md:mt-20">
-          <ProcessTimeline steps={process.steps} />
-        </div>
-
-        <motion.div
-          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
-          className="mt-14 text-center"
+        <motion.ol
+          variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }}
+          className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 md:gap-4 lg:grid-cols-4"
         >
-          <Link to="/contact" className="btn btn-primary">
-            상담 신청하기 <ArrowRight size={18} />
-          </Link>
-        </motion.div>
+          {process.steps.map((item, i) => {
+            const Icon = STEP_ICONS[i % STEP_ICONS.length];
+            return (
+              <motion.li
+                key={item.step ?? i}
+                variants={fadeInUp}
+                className="card card-hover group relative overflow-hidden p-6 md:p-7"
+              >
+                <span
+                  className="pointer-events-none absolute right-5 top-3 text-[56px] font-extrabold leading-none tracking-[-0.06em] text-[#eef2f8] transition-colors duration-500 group-hover:text-accent-tint"
+                  aria-hidden
+                >
+                  {item.step ?? String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="relative mb-8 flex h-11 w-11 items-center justify-center rounded-xl bg-accent-primary text-white shadow-[0_10px_20px_-10px_rgba(37,99,235,0.8)]">
+                  <Icon size={20} strokeWidth={2.1} />
+                </span>
+                <h3 className="relative text-[18px] font-bold tracking-[-0.03em] text-text-primary md:text-[19px]">{item.title}</h3>
+                <p className="relative mt-2 text-[14.5px] leading-relaxed text-text-secondary">{item.desc}</p>
+              </motion.li>
+            );
+          })}
+          <motion.li variants={fadeInUp} className="sm:col-span-2 lg:col-span-1">
+            <Link
+              to="/contact"
+              className="navy-panel group flex h-full min-h-[200px] flex-col justify-between rounded-[var(--radius-card)] p-6 md:p-7"
+            >
+              <span className="text-[13px] font-semibold text-white/60">첫 단계부터 함께합니다</span>
+              <span className="flex items-end justify-between gap-3">
+                <span className="text-[20px] font-extrabold tracking-[-0.03em] text-white">상담 신청하기</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-accent-primary transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1">
+                  <ArrowRight size={18} />
+                </span>
+              </span>
+            </Link>
+          </motion.li>
+        </motion.ol>
       </div>
     </section>
   );
@@ -633,7 +773,7 @@ const Home = () => {
   return (
     <div className="bg-bg-primary">
       <SEO title={seo.title} description={seo.description} path="/" />
-      <HeroSlider />
+      <HeroSlider onPlay={setVideo} />
       <BrandIntro />
       <Cases onPlay={setVideo} />
       <Partners />
