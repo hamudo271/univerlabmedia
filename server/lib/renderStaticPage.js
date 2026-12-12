@@ -78,6 +78,11 @@ export function contentKeyForPath(pathname) {
   return null;
 }
 
+/** Other content keys a route's prerender borrows from (the FAQ lives on home). */
+export function extraKeysForPath(pathname) {
+  return pathname === "/contact" ? ["home"] : [];
+}
+
 let templateCache = null;
 function template() {
   if (templateCache !== null) return templateCache;
@@ -133,6 +138,127 @@ function harvest(node, out, depth = 0) {
   }
 }
 
+const digits = (v) => Number(String(v ?? "").replace(/[^\d]/g, "")) || 0;
+const lines = (v) =>
+  String(v ?? "")
+    .split("/")
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+/** FAQ as a definition list — the same questions the page shows in its accordion. */
+function faqHtml(faq) {
+  const items = (faq?.items ?? []).filter((i) => i?.q && i?.a);
+  if (!items.length) return "";
+  return (
+    `<section><h2>${text(faq.headline || "자주 묻는 질문")}</h2><dl>` +
+    items.map((i) => `<dt>${text(i.q)}</dt><dd>${text(i.a)}</dd>`).join("") +
+    `</dl></section>`
+  );
+}
+
+function faqLd(faq) {
+  const items = (faq?.items ?? []).filter((i) => i?.q && i?.a);
+  if (!items.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    })),
+  };
+}
+
+/**
+ * Route-specific copy the generic harvest misses: the FAQ, a service's intro
+ * and price table, the package breakdowns, the portfolio's category mix.
+ * Everything here is the page's own CMS data — nothing is written fresh.
+ * Returns extra body HTML, standalone JSON-LD blocks, and fields to merge
+ * into the page's main JSON-LD.
+ */
+function extrasFor(pathname, page, blob, extra, url) {
+  const out = { html: "", ld: [], merge: {} };
+
+  if (pathname === "/") {
+    out.html = faqHtml(blob.faq);
+    const ld = faqLd(blob.faq);
+    if (ld) out.ld.push(ld);
+  } else if (pathname === "/contact") {
+    // Same FAQ the contact page renders; the FAQPage markup stays on home only
+    // so one set of questions is not claimed by two URLs.
+    out.html = faqHtml((extra?.home || defaults.home)?.faq);
+  } else if (page.type === "Service") {
+    const item = page.source;
+    const shared = blob?.shared || defaults.serviceDetail?.shared || {};
+    const sym = shared.currencySymbol || "₩";
+    const unit = shared.priceUnit || "";
+    const plans = (item.pricing ?? []).filter((pl) => pl?.name);
+    out.html =
+      (item.introTitle ? `<h2>${text(item.introTitle)}</h2>` : "") +
+      (item.introText ? `<p>${text(item.introText)}</p>` : "") +
+      (plans.length
+        ? `<section><h2>${text(item.title)} ${text(shared.pricingHeadline || "가격 안내")}</h2><table><tbody>` +
+          plans
+            .map(
+              (pl) =>
+                `<tr><th scope="row">${text(pl.name)}</th>` +
+                `<td>${text(sym)}${text(pl.price)} ${text(unit)}${pl.vat ? ` (${text(pl.vat)})` : ""}</td>` +
+                `<td>${text((pl.features ?? []).flatMap((f) => lines(f.value)).join(", "))}</td></tr>`
+            )
+            .join("") +
+          `</tbody></table></section>`
+        : "");
+    const offers = plans
+      .filter((pl) => digits(pl.price) > 0)
+      .map((pl) => ({
+        "@type": "Offer",
+        name: pl.name,
+        price: digits(pl.price),
+        priceCurrency: "KRW",
+        url,
+        description:
+          (pl.features ?? []).flatMap((f) => lines(f.value)).join(", ") || undefined,
+      }));
+    out.merge = {
+      serviceType: item.title,
+      provider: { "@id": `${SITE_URL}/#organization` },
+      areaServed: { "@type": "Country", name: "대한민국" },
+      ...(offers.length ? { offers } : {}),
+    };
+  } else if (pathname === "/pricing") {
+    const staffLabel = blob.videoSection?.staffLabel || "참여 인원:";
+    const periodLabel = blob.videoSection?.periodLabel || "제작 기간:";
+    out.html = [blob.videoSection, blob.shortformSection]
+      .filter((sec) => sec?.packages?.length)
+      .map(
+        (sec) =>
+          `<section><h2>${text(sec.title)}</h2>` +
+          sec.packages
+            .map(
+              (pk) =>
+                `<h3>${text(pk.title)}</h3>` +
+                `<p>${text(staffLabel)} ${text(pk.staff)} · ${text(periodLabel)} ${text(pk.period)}</p>` +
+                `<ul>${(pk.features ?? []).map((f) => `<li>${text(f.value)}</li>`).join("")}</ul>`
+            )
+            .join("") +
+          `</section>`
+      )
+      .join("");
+  } else if (pathname === "/portfolio") {
+    const items = blob.projects?.items ?? [];
+    const counts = new Map();
+    for (const it of items) if (it?.category) counts.set(it.category, (counts.get(it.category) || 0) + 1);
+    if (counts.size) {
+      out.html =
+        `<ul>` +
+        [...counts].map(([c, n]) => `<li>${text(c)} ${n}건</li>`).join("") +
+        `</ul>`;
+    }
+  }
+  return out;
+}
+
 /** Resolve the per-route SEO copy + prerender body for a path. */
 function pageFor(pathname, content) {
   const svc = /^\/service\/([^/]+)$/.exec(pathname);
@@ -146,6 +272,7 @@ function pageFor(pathname, content) {
       title: item.title,
       description: (item.desc || item.subtitle || "").slice(0, 200),
       source: item,
+      blob: content || defaults.serviceDetail,
       breadcrumb: [{ name: "서비스 소개", path: "/service" }],
     };
   }
@@ -161,7 +288,10 @@ function pageFor(pathname, content) {
     type: route.type,
     title: seo.title || route.name,
     description: seo.description || "",
-    source: route.seo ? {} : blob,
+    // Pricing renders its packages itself (extrasFor), so only the hero is
+    // harvested — otherwise every package title would appear twice.
+    source: route.seo ? {} : pathname === "/pricing" ? { hero: blob.hero } : blob,
+    blob,
     breadcrumb: [],
   };
 }
@@ -170,7 +300,7 @@ function pageFor(pathname, content) {
  * Returns the HTML for a static route, or null when the route is not ours or
  * the built template is unavailable (so the caller falls through to the SPA).
  */
-export function renderStaticPage(pathname, { content, updatedAt, global: globalContent } = {}) {
+export function renderStaticPage(pathname, { content, updatedAt, global: globalContent, extra } = {}) {
   let html = template();
   if (!html) return null;
 
@@ -246,6 +376,9 @@ export function renderStaticPage(pathname, { content, updatedAt, global: globalC
     },
   };
 
+  const extras = extrasFor(pathname, page, page.blob || {}, extra, url);
+  Object.assign(ld, extras.merge);
+
   const crumbs = [
     { name: "홈", path: "/" },
     ...page.breadcrumb,
@@ -267,6 +400,9 @@ export function renderStaticPage(pathname, { content, updatedAt, global: globalC
     dateMeta +
       `    <script type="application/ld+json">${jsonForScript(ld)}</script>\n` +
       `    <script type="application/ld+json">${jsonForScript(breadcrumbLd)}</script>\n` +
+      extras.ld
+        .map((x) => `    <script type="application/ld+json">${jsonForScript(x)}</script>\n`)
+        .join("") +
       "  </head>"
   );
 
@@ -305,6 +441,7 @@ export function renderStaticPage(pathname, { content, updatedAt, global: globalC
     out.blocks
       .map((b) => `<${b.tag}>${text(b.s)}</${b.tag}>`)
       .join("") +
+    extras.html +
     // Lazy so these never compete with the real hero for bandwidth — crawlers
     // read the markup, browsers throw the whole subtree away on mount anyway.
     out.images
