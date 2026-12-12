@@ -1,11 +1,11 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import {
   PenLine, Compass, Scissors, Users,
   ClipboardList, MessagesSquare, FileText, CalendarDays, Camera, Clapperboard, RefreshCw, Rocket,
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import { PageHero, FinalCta, ServiceCards, Accented, fadeInUp, stagger } from '../components/common/ui.jsx';
+import { PageHero, FinalCta, ServiceCards, Accented, EASE, fadeInUp, stagger } from '../components/common/ui.jsx';
 import { Well } from '../components/common/visuals.jsx';
 import { PdcaViz, FailureViz } from '../components/service/overview.jsx';
 import { useContent } from '../context/ContentContext.jsx';
@@ -107,57 +107,122 @@ const PrinciplesSection = () => {
 };
 
 const STEP_ICONS = [ClipboardList, MessagesSquare, FileText, CalendarDays, Camera, Clapperboard, RefreshCw, Rocket];
+const stepNo = (item, i) => item.step ?? String(i + 1).padStart(2, '0');
 
+/**
+ * Work process — a rail that fills as the list scrolls past, with the step
+ * under the reading line lit. On desktop a pinned panel mirrors that step.
+ */
 const ProcessSection = () => {
   const { process } = useContent('service');
+  const steps = process.steps;
+  const listRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 60%', 'end 60%'] });
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const next = Math.min(steps.length - 1, Math.max(0, Math.floor(v * steps.length)));
+    setActive((cur) => (cur === next ? cur : next));
+  });
+  const current = steps[active];
+  const ActiveIcon = STEP_ICONS[active % STEP_ICONS.length];
+
   return (
-    <section className="section-y relative overflow-hidden bg-bg-primary">
+    <section className="section-y relative bg-bg-primary">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(40% 50% at 0% 10%, rgba(37,99,235,0.07), transparent 70%), radial-gradient(36% 46% at 100% 100%, rgba(110,77,246,0.07), transparent 70%)',
+            'radial-gradient(40% 40% at 0% 0%, rgba(37,99,235,0.07), transparent 70%), radial-gradient(36% 40% at 100% 100%, rgba(110,77,246,0.07), transparent 70%)',
         }}
       />
-      <div className="wrap relative">
-        <SplitHeader eyebrow={process.eyebrow} headline={process.headline} accent="프로세스" />
-        <motion.ol
-          variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }}
-          className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 md:gap-4 lg:grid-cols-4"
-        >
-          {process.steps.map((item, i) => {
+      <div className="wrap relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+        {/* left — header, then a panel that follows the reader */}
+        <div className="lg:sticky lg:top-[120px] lg:self-start">
+          <motion.span {...reveal} className="eyebrow mb-6">{process.eyebrow}</motion.span>
+          <motion.h2 {...reveal} className="h-section text-text-primary">
+            <Accented text={process.headline} accent="프로세스" />
+          </motion.h2>
+
+          <div aria-hidden className="navy-panel mt-10 hidden rounded-[28px] p-8 lg:block xl:p-10">
+            <div className="flex items-start justify-between">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-primary text-white shadow-[0_14px_30px_-12px_rgba(59,124,245,0.9)]">
+                <ActiveIcon size={24} strokeWidth={2} />
+              </span>
+              <span className="text-[15px] font-bold tabular-nums text-white/40">
+                <span className="text-white">{stepNo(current, active)}</span> / {String(steps.length).padStart(2, '0')}
+              </span>
+            </div>
+            <div className="relative mt-14 h-[88px] overflow-hidden">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div
+                  key={active}
+                  initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -28, opacity: 0 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                  className="absolute inset-x-0 top-0"
+                >
+                  <span className="block text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-white xl:text-[32px]">
+                    {current.title}
+                  </span>
+                  <span className="mt-2 block text-[15px] leading-relaxed text-white/60">{current.desc}</span>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            <div className="mt-8 flex gap-1.5">
+              {steps.map((_, i) => (
+                <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                  <span
+                    className="block h-full rounded-full bg-gradient-to-r from-[#7fa8ff] to-accent-primary transition-transform duration-500 ease-[var(--ease-out-expo)]"
+                    style={{ transform: `scaleX(${i <= active ? 1 : 0})`, transformOrigin: 'left' }}
+                  />
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* right — the steps on a rail */}
+        <ol ref={listRef} className="relative m-0 list-none p-0">
+          <span aria-hidden className="absolute bottom-7 left-[27px] top-7 w-[2px] rounded-full bg-border-primary" />
+          <motion.span
+            aria-hidden
+            className="absolute bottom-7 left-[27px] top-7 w-[2px] origin-top rounded-full"
+            style={{ scaleY: scrollYProgress, background: 'linear-gradient(180deg, #7fa8ff, var(--accent-primary) 55%, var(--accent-secondary))' }}
+          />
+          {steps.map((item, i) => {
             const Icon = STEP_ICONS[i % STEP_ICONS.length];
-            const last = i === process.steps.length - 1;
+            const on = i === active;
+            const done = i < active;
             return (
-              <motion.li
-                key={item.step ?? i}
-                variants={fadeInUp}
-                className={`group relative overflow-hidden p-6 md:p-7 ${
-                  last ? 'navy-panel rounded-[var(--radius-card)]' : 'card card-hover'
-                }`}
-              >
+              <li key={stepNo(item, i)} className="relative grid grid-cols-[56px_1fr] gap-4 pb-4 last:pb-0 md:gap-6">
                 <span
-                  aria-hidden
-                  className={`pointer-events-none absolute right-5 top-3 text-[56px] font-extrabold leading-none tracking-[-0.06em] tabular-nums transition-colors duration-500 ${
-                    last ? 'text-white/[0.08]' : 'text-[#eef2f8] group-hover:text-accent-tint'
+                  className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl transition-[background-color,color,box-shadow] duration-500 ${
+                    on
+                      ? 'bg-accent-primary text-white shadow-[0_14px_30px_-10px_rgba(37,99,235,0.75)]'
+                      : done
+                        ? 'bg-accent-tint text-accent-primary ring-1 ring-[rgba(37,99,235,0.15)]'
+                        : 'bg-white text-text-muted ring-1 ring-[rgba(2,32,71,0.08)]'
                   }`}
                 >
-                  {item.step ?? String(i + 1).padStart(2, '0')}
+                  <Icon size={22} strokeWidth={2} />
                 </span>
-                <span className={`relative mb-8 flex h-11 w-11 items-center justify-center rounded-xl shadow-[0_10px_20px_-10px_rgba(37,99,235,0.8)] ${
-                  last ? 'bg-white text-accent-primary' : 'bg-accent-primary text-white'
-                }`}>
-                  <Icon size={20} strokeWidth={2.1} />
-                </span>
-                <h3 className={`relative text-[18px] font-bold tracking-[-0.03em] md:text-[19px] ${last ? 'text-white' : 'text-text-primary'}`}>
-                  {item.title}
-                </h3>
-                <p className={`relative mt-2 text-[14.5px] leading-relaxed ${last ? 'text-white/70' : 'text-text-secondary'}`}>{item.desc}</p>
-              </motion.li>
+                <div
+                  className={`rounded-[22px] px-6 py-5 transition-[background-color,box-shadow] duration-500 md:px-7 md:py-6 ${
+                    on ? 'bg-white shadow-[var(--shadow-lift)] ring-1 ring-[rgba(2,32,71,0.05)]' : ''
+                  }`}
+                >
+                  <span className={`text-[13px] font-extrabold tabular-nums tracking-[0.02em] transition-colors duration-500 ${on ? 'text-accent-primary' : 'text-text-muted'}`}>
+                    {stepNo(item, i)}
+                  </span>
+                  <h3 className={`mt-1 text-[19px] font-bold tracking-[-0.03em] transition-colors duration-500 md:text-[21px] ${on || done ? 'text-text-primary' : 'text-text-secondary'}`}>
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-text-secondary">{item.desc}</p>
+                </div>
+              </li>
             );
           })}
-        </motion.ol>
+        </ol>
       </div>
     </section>
   );
