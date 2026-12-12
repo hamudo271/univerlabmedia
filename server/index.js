@@ -27,6 +27,7 @@ import { renderColumnPost } from "./lib/renderColumnPost.js";
 import {
   renderStaticPage,
   contentKeyForPath,
+  extraKeysForPath,
 } from "./lib/renderStaticPage.js";
 import { defaults } from "../shared/content-defaults.js";
 import { mergeContent } from "./lib/mergeContent.js";
@@ -256,15 +257,20 @@ app.get(/^(?!\/api\/|\/uploads\/).*/, async (req, res, next) => {
     let content = null;
     let updatedAt = null;
     let globalContent = null;
+    const extraKeys = extraKeysForPath(req.path);
+    const extra = {};
     if (dbAvailable()) {
       // `global` carries the footer NAP the prerender repeats on every page.
       const { rows } = await pool.query(
         "SELECT key, value, updated_at FROM content_entries WHERE key = ANY($1)",
-        [[key, "global"]]
+        [[key, "global", ...extraKeys]]
       );
       for (const row of rows) {
         if (row.key === "global") {
           globalContent = mergeContent(defaults.global, row.value);
+        }
+        if (extraKeys.includes(row.key)) {
+          extra[row.key] = mergeContent(defaults[row.key], row.value);
         }
         if (row.key === key) {
           content = mergeContent(defaults[key], row.value);
@@ -273,7 +279,7 @@ app.get(/^(?!\/api\/|\/uploads\/).*/, async (req, res, next) => {
       }
     }
 
-    const html = renderStaticPage(req.path, { content, updatedAt, global: globalContent });
+    const html = renderStaticPage(req.path, { content, updatedAt, global: globalContent, extra });
     if (!html) return next();
     res.set("Cache-Control", "public, max-age=300");
     return res.type("html").send(html);
