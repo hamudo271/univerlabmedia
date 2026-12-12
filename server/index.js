@@ -55,6 +55,15 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
+// --- SEO: one canonical host -----------------------------------------------
+// www served the same pages as the apex; send it over permanently.
+const WWW_HOST = `www.${new URL(SITE_URL).host}`;
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  if (req.hostname !== WWW_HOST) return next();
+  return res.redirect(301, SITE_URL + req.originalUrl);
+});
+
 // --- SEO: legacy URL redirects (preserve search rankings on domain switch) -
 // The previous WordPress site used different slugs + trailing slashes. Map
 // them to the new React routes with 301s so accumulated SEO carries over.
@@ -117,7 +126,12 @@ app.get("/column/:slug", async (req, res, next) => {
       "SELECT * FROM posts WHERE slug = $1 AND status = 'PUBLISHED'",
       [req.params.slug]
     );
-    if (!rows[0]) return next();
+    if (!rows[0]) {
+      // The DB answered and there is no such published post. (When the DB is
+      // unavailable we return above without this, so real posts never 404.)
+      res.locals.notFound = true;
+      return next();
+    }
     const html = renderColumnPost(toPost(rows[0]));
     if (!html) return next();
     res.set("Cache-Control", "public, max-age=300");
@@ -297,7 +311,19 @@ app.use(
 );
 
 // SPA fallback: send index.html for any non-API route so React Router handles it.
-app.get(/^(?!\/api\/|\/uploads\/).*/, (_req, res) => {
+// Every real page was either rendered above or is listed here; anything else
+// keeps the same shell (React shows its not-found screen) but answers 404 so
+// search engines do not index it as a page.
+app.get(/^(?!\/api\/|\/uploads\/).*/, (req, res) => {
+  const p = req.path;
+  const isAdmin = p === "/admin" || p.startsWith("/admin/");
+  // Unknown /service/:id falls through the renderer above, so only the static
+  // routes, admin and existing columns count as pages here.
+  const isColumn = /^\/column\/[^/]+$/.test(p) && !res.locals.notFound;
+  const isStaticRoute = contentKeyForPath(p) && !p.startsWith("/service/");
+  if (!isAdmin && !isColumn && !isStaticRoute) {
+    res.status(404).set("X-Robots-Tag", "noindex");
+  }
   res.sendFile(path.join(DIST, "index.html"));
 });
 
